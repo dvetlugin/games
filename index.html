@@ -117,6 +117,7 @@ button:focus-visible{outline:4px solid var(--berry);outline-offset:3px}
   <button class="arrow chunk" id="next" aria-label="Следующий динозавр"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
   <div class="namebox"><div class="n" id="dinoName">Рекс</div><div class="sp" id="dinoSp">тираннозавр</div></div>
   <button class="chunk" id="pick" aria-label="Выбрать"><svg viewBox="0 0 24 24"><path d="m4 12.5 5 5L20 6"/></svg></button>
+  <div style="position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));font-size:12px;opacity:.55;pointer-events:none">версия 16</div>
 </div>
 
 <div id="screen-dress" class="screen">
@@ -838,7 +839,7 @@ const gapZ = g => { zc -= g; };
 const flagAt = name => addBox(0, cpN ? 4.4 : 9.6, 3.5, 0, {cp:cpN++, name});
 const star = (x, y, dz) => LSTARS.push([x, zc + (dz == null ? 1.6 : dz), y]);
 const SEG = {
-  mushrooms(n){ const xs = [0, 1.6, -1.6, 0]; addPad(xs[0], 2.6, .3, {bounce:true}); for(let i=1;i<n;i++){ addPad(xs[i%4], 2.6, -1.6, {bounce:true}); if(i === 1) star(xs[1], 4.2, 2.6); } gapZ(1.8); },
+  mushrooms(n){ const xs = [0, 1.6, -1.6, 0]; addPad(xs[0], 3.3, .5, {bounce:true}); for(let i=1;i<n;i++){ addPad(xs[i%4], 3.3, .6, {bounce:true}); if(i === 1) star(xs[1], 4.2, 3.3); } gapZ(-.3); },
   doors(walls){
     const len = walls*6 + 2, floor = addBox(0, len, 4, 0), z0 = floor.z + floor.hz;
     for(let w=0; w<walls; w++){
@@ -1389,6 +1390,7 @@ function animateDino(d, dt, moveMag, air){
 /* ============ together: room ============ */
 let room = null, me = {e:'👧', n:'Лиза'}, wave = 0, lastSend = 0, lastMag = 0, myTag = null;
 const SID = Math.random().toString(36).slice(2, 10);
+const VERSION = 16; let toldUpdate = false;
 const remotes = new Map();
 function showHint(text){ const h = $('hint'); h.textContent = text; h.style.opacity = .92; clearTimeout(showHint.t); showHint.t = setTimeout(()=>{ h.style.opacity = 0; }, 3200); }
 function makeTag(text, bg){
@@ -1412,7 +1414,7 @@ function num(v, lim){ v = Number(v); return Number.isFinite(v) ? Math.max(-lim, 
 function hearts(d){ burst(park, d.root.position.clone().add(V(0, d.size.h+.3, 0)), 14, {geo:HEART_3D, color:0xff5f8f, size:.13, speed:2.2, g:-1.6, life:1.5}); }
 function sendPresence(){
   if(!room || !cur) return;
-  const p = {sid:SID, m:mode, d:cur.def.id, o:compactOutfit(cur.def.id), wv:wave, e:me.e, n:me.n};
+  const p = {sid:SID, v:VERSION, m:mode, d:cur.def.id, o:compactOutfit(cur.def.id), wv:wave, e:me.e, n:me.n};
   if(mode === 'park'){ const q = cur.root.position; Object.assign(p, {x:+q.x.toFixed(2), y:+q.y.toFixed(2), z:+q.z.toFixed(2), a:+player.ang.toFixed(2), mv:+lastMag.toFixed(2), g:player.grounded ? 1 : 0}); }
   room.presence(p).catch(()=>{});
 }
@@ -1428,6 +1430,7 @@ function syncPeers(peers){
     if(p.kind !== 'viewer' || (p.isMe && p.sameTab)) continue;
     const s = p.presence || {};
     if(s.sid === SID || s.m !== 'park') continue;
+    if(typeof s.v === 'number' && s.v > VERSION && !toldUpdate){ toldUpdate = true; showHint('Есть новая версия игры — обнови страницу 🔄'); }
     const def = DINOS.find(x => x.id === s.d); if(!def) continue;
     seen.add(p.peer); inPark.push(s);
     let r = remotes.get(p.peer);
@@ -1469,7 +1472,8 @@ function updateRemotes(dt){
     // predict a little ahead along the last known speed, so the friend doesn't lag behind moving obstacles
     const since = (performance.now() - r.lastAt)/1000, ahead = since < .5 ? Math.min(.25, since + .1) : 0;
     const goal = r.tgt.clone().addScaledVector(r.vel, ahead);
-    if(r.pos.distanceTo(goal) > 10) r.pos.copy(goal); else r.pos.lerp(goal, Math.min(1, dt*12));
+    if(r.pos.distanceTo(goal) > 4 || Math.abs(r.pos.y - goal.y) > 2){ r.pos.copy(goal); burst(park, goal.clone().add(V(0,1,0)), 12, {size:.08, speed:3, star:true}); }
+    else r.pos.lerp(goal, Math.min(1, dt*12));
     if(!r.air && Math.abs(r.pos.y) < .2) for(const q of PLATS) if(q.tile && q.state === 'idle' && onPlat(q, r.pos.x, r.pos.z, .1)){ q.state = 'shake'; q.timer = .75; }
     r.d.root.position.copy(r.pos);
     let da = r.tAng - r.ang; while(da > Math.PI) da -= Math.PI*2; while(da < -Math.PI) da += Math.PI*2; r.ang += da*Math.min(1, dt*10);
