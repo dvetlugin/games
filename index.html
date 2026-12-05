@@ -206,9 +206,13 @@ button:focus-visible{outline:4px solid var(--berry);outline-offset:3px}
 <div id="boot" style="position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(180deg,#a9e2ff,#e8fbff);font-family:system-ui,sans-serif;color:#2b2350;transition:opacity .4s">
   <div style="font-size:72px;animation:bootHop .7s ease-in-out infinite alternate">🦖</div>
   <div style="font-weight:800;font-size:20px">Динонаряды</div>
-  <div style="width:180px;height:12px;border-radius:8px;background:#fff;border:3px solid #2b2350;overflow:hidden"><div id="bootBar" style="height:100%;width:30%;background:#ff7eb6;border-radius:6px;animation:bootBar 1.1s ease-in-out infinite"></div></div>
-  <div style="font-size:14px;opacity:.75">Строим парк…</div>
-  <style>@keyframes bootHop{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-16px) rotate(4deg)}}@keyframes bootBar{0%{margin-left:-30%}100%{margin-left:100%}}</style>
+  <div style="width:180px;height:12px;border-radius:8px;background:#fff;border:3px solid #2b2350;overflow:hidden"><div id="bootBar" style="height:100%;width:100%;background:#ff7eb6;border-radius:6px;transform-origin:0 50%;transform:scaleX(.03);animation:bootBar 6s cubic-bezier(.2,.7,.3,1) forwards"></div></div>
+  <div style="font-size:14px;opacity:.75">Строим парк… <b id="bootPct">0%</b></div>
+  <script>/* the bar fills over about as long as the last load took (it keeps moving even while the park is being built) */
+  (function(){ let T = 6000; try{ T = Math.max(1500, Math.min(30000, +localStorage.getItem('dinoBootMs') || 6000)); }catch(e){} window.__bootT = T;
+    const b = document.getElementById('bootBar'); b.style.animationDuration = T + 'ms';
+    const pc = document.getElementById('bootPct'), t0 = performance.now(); const tick = () => { if(!document.getElementById('boot')) return; const k = Math.min(1, (performance.now() - t0)/T); pc.textContent = Math.round(96*(1 - Math.pow(1 - k, 2.2))) + '%'; requestAnimationFrame(tick); }; tick(); })();</script>
+  <style>@keyframes bootHop{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-16px) rotate(4deg)}}@keyframes bootBar{0%{transform:scaleX(.03)}100%{transform:scaleX(.96)}}</style>
 </div>
 <canvas id="c" aria-label="Динозавр"></canvas>
 <div class="loading" id="loading">Загружаем динозавров…</div>
@@ -219,7 +223,7 @@ button:focus-visible{outline:4px solid var(--berry);outline-offset:3px}
   <button class="arrow sk sk-pill sk-yellow" id="next" aria-label="Следующий динозавр"><img class="ico" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAEOUlEQVR42u2bS6gcRRSG/zM99xLRqLMyYAJCYkQlPtBAhAjKNYZrBAVXAVEjAUHMIiq40Y0u3IkbwbVesxHRVVQSV+IigoIiPuIzPjBgjBGJJjc9/bnwFFSakTs92pnunvqhKWamqOn65pyqc071SElJSUlJSUlJSUkjZHUODvRK31GYGQn7P3CsyvszCQdYD7wAHASeAOYjy5p5OJcC33C23gDOm2lIwJy3ex3KaSAHlv31fmB1WyDVeYPnS8K/I5M0JymXtCjpdeAiMyuaDqnOm8tH7JJ9SUNJCw5ptUPKZhHQv+1WmcO7VdJ+YGBmw6ZCmpZ59x3SVklvA2uaCmkaFlR2t82S3gTWNhFS3WvQSlFzcLfrJL0FrGsapDoAFd5+5laUrQAqWNLVkt4BNjR5Tfo/46FVwBce++SsrNDnCHCVj5F1FU7P220eKA79GhfS98A1Pka/q5Aybx+MJl9UgPQzcMOsQHrMJ32mIqRjwJauQ+p7+0wEaRwFl/wVuLmzaxLQixLYFytCyiNIt3TOkuJENIL0mk96uSKkE8DtXYQ0AC4OLuLb/8EJ3e0kcGfrIUXb/E3AVx4PbY1cbgC8XyFGiiH9CdzV6jUpqiq+HE3wF2Bz1Gct8Hlp8lUg3dNaSBGgJZ/UKZ/YT8CmqN8V/t4kkE4DO1sJKQL0UuRGwZW+BTZGfW8EfpsAUuFr2PbyhtBGF8tL7WHgsqh/SEmKMQPJeKwvfeGv5TjpXFMP5Y3LvZq4Duib2QFJu7wSQIWxCkkbJG03M+pwtWmYZV/SsqQrJT1tZjmwysz2SXrF7ymvUFrBx6plPtMAhP/6knSg9NnJmqqXrQGE/+qZpD1mtg+YN7NTnm/dVwI4zv2bpO9KxbpWLtJFtLA+7p+Ho+hrPU6aZCc7Cgzi723jNn8mgvNUCc563/qrwgnj3dvmbf5Vn0gIFJ8tJa5rgI8rphxFBPLRtgaKvVKhDOD5Un3oQuC9/wDnkdYmrYD51Qd2AQ9E2XwPmPOHGKrCCddDXSx7WGQ9SxVrQvHatDvAaf3DWA4l8yvAeW7CWlAO3N9VywnF+ycrnnCMyty7VbyPLOfhCQtkf0W1n87C2RkdHhYV4dzdVThhq1/0iRZjBoKhzx/Ajq7CyaIU4vcJ4JwAtnUSTmn3OlRhxwpwjnfyDGyE9SxEAd641cHjTTtFrSPBC8Hb9V66GK7Qf+jljWOS7jCzd73KOGwCoH6NgObHKGQFOEcl7TCzDx1O3hSPqLNEwJhwfpS06HCyJsGpy4LGUYBzxN3qU4czVMM0DQsKcA5LWmgynLoBjXp4M8D5RNJtZvZ1k+HUDSj8FQG/cofzkbvVD02HU1uQ6O1Gf/ApjoUOAZc0Kc6ZNqQtwAeeVy0BF8w8nBHJ6gDYFEXYPSWdDalsWW2SnSN3M0mkfzwnJSUlJSUlJbVHfwMpfrtLCavFkgAAAABJRU5ErkJggg=="></button>
   <div class="namebox"><div class="n" id="dinoName">Рекс</div><div class="sp" id="dinoSp">тираннозавр</div></div>
   <button class="sk sk-pill sk-green" id="pick" aria-label="Выбрать"><img class="ico" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAADjUlEQVR42u2aT4hNYRjGv+/cO0qU/FtISmykpDSLSRaDWJA9CyWbicRiIllIWbGwsnNrkMTGsJHspGzEjhXCioiZTCbj3vuzmPdrXqc7c8+fyz3n3vep0zkzc86d8z3neZ7v/d5znTMYDAaDwWAwGAwGg8FQLviy3jgQOeci+bHpvW/a45wjx89DmCEQAWwAxoC7wKD8rmLKmd2vA94yh+/AHvlbtW/JASrAIuCJEPMLmJHjSWCvnDvQjwRVZX9ZCPmtFNSQ/Q9FUrWfyKnI/rAip8nfCCRN9ZXdFDlbRSGNFuTESZoEdvd8cEvueGAl8EoGX2dhBJImFElR0QZVUZvPox75vPGE5BA7b0KVAFGvqSeE8tkWoZwE4fzreawWdVI56ngUeCiD80CURklAxXtfB/Y75y465xrOubQDDP9vuhDVrSribsSeZE3bJUUobwS+SCA3UqonXPMV2NxVi6kg9YqcGZF4kPmZJNOuyq8lwLOUuaPJCdccKgo5EXCzRVbop3+wXRYo9dQykqOvqXV1mo8p5/oCQRrqlp/AjvluWoXySMZQ1lP8S1FhlGcW7RQ5Y8pW7W78E7AhLnulnO1C5ELFYLvcmQK2ddtaYUDHEpATl/5zYJmyZmhfrAHexwjNkjsjXa+g1aDuyY2lLeDGgaoEclW2hzlyJ9jxTiGWF0pBxzPkRTj3qvq8Sx3InVeyJOlO7rTIoAgYAB5lePKBiCPAvgVW6Elzpw5sL9TiVNlsLfBR3XCagTVUfjVzTOmjhVy5K6vtEgXUMw6UHLlzv9BtDVW/nM+YI80cufNOFBwVdrWulgcR8CDHTJQ2d5rAcCmaYiqPVgMfMtYyaa11oVQdQ5VHO4HpjLNS0lB+rGqo8rwdVnl0+h9YLdjqM7C+lF3CUB/J8f0OkxQse6DULVTVOFsOvOlQHoXcudITr3NUHg1LHuWpj4ICnwKL874IKGIencxhtVBtfwM29dR7rlAfyfF4RpLqSbuRZSUpkm0V8DplHgVyrvVE7iTIoyFZmCbpFgZyXgBLC9HC+E8knUpgtdAdnAK29KS12pB0u82i9ndhWqddavSvUF9EaMxjrVs9nTsJVDSo3l40YmS9FhJ9X34xU9VHJ5SlZkQ9v4ChvrJWm/qoFrPYaF+T0yKPKsA5abQdLfUitF/hu60kN/sdJe+cw3vfsEdiMBgMBoPBYDAYDAaDIR/+APsHfI76CAMCAAAAAElFTkSuQmCC"></button>
-  <div style="position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));font-size:12px;opacity:.55;pointer-events:none">версия 201</div>
+  <div style="position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));font-size:12px;opacity:.55;pointer-events:none">версия 220</div>
 </div>
 
 <div id="screen-dress" class="screen">
@@ -1985,7 +1989,7 @@ const canvas = $('c');
 const renderer = new T.WebGLRenderer({canvas, antialias:true, alpha:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = T.PCFSoftShadowMap;
+renderer.shadowMap.type = T.PCFShadowMap; /* clean edges, no grainy speckles on walls, hedges and trees */
 renderer.shadowMap.autoUpdate = false; // updated once per frame by hand, so extra passes (ambient occlusion) don't redraw shadows
 const camera = new T.PerspectiveCamera(38, 1, 0.5, 200);
 
@@ -2924,6 +2928,22 @@ function xmasTick(a, vol){
     if(m){ musNote(a, XMAS.next, mf(m + 12), Math.max(.9, b*beat*1.4), 'sine', .07, XMAS.g); musNote(a, XMAS.next, mf(m + 24), .5, 'sine', .018, XMAS.g); }
     XMAS.next += b*beat; XMAS.beats += b; if(XMAS.i % XMEL.length === XMEL.length - 1) XMAS.beats = 0; XMAS.i++; }
 }
+/* ---- a soft music-box lullaby in Liza's flat (Brahms, 1868 — public domain) ---- */
+const FLATM = {g:null, next:0, i:0, beats:0, on:false};
+const FMEL = [[64,.5],[64,.5],[67,2],[64,.5],[64,.5],[67,2],[64,.5],[67,.5],[72,1],[71,1.5],[69,.5],[69,1],[67,1],[62,.5],[64,.5],[65,1],[62,1],[62,.5],[64,.5],[65,2],[62,.5],[65,.5],[71,.5],[69,.5],[67,1],[71,1],[72,2],
+  [60,.5],[60,.5],[72,2],[69,.5],[65,.5],[67,2],[64,.5],[60,.5],[65,1],[67,1],[69,1],[67,2],[60,.5],[60,.5],[72,2],[69,.5],[65,.5],[67,2],[64,.5],[60,.5],[65,1],[64,1],[62,1],[60,3],[0,3]];
+const FBASS = [48,43,48,43,41,43,48,48,48,41,48,43,41,43,48,48];
+function flatTick(a, vol){
+  if(!FLATM.g){ FLATM.g = a.createGain(); FLATM.g.gain.value = 0; FLATM.g.connect(a.destination); }
+  const now = a.currentTime, beat = 60/76;
+  FLATM.g.gain.setTargetAtTime(vol, now, .5);
+  if(vol < .002){ FLATM.on = false; return; }
+  if(!FLATM.on){ FLATM.on = true; FLATM.next = now + .1; FLATM.i = 0; FLATM.beats = 0; FLATM.bar = 0; }
+  while(FLATM.next < now + .3){ const [m, b] = FMEL[FLATM.i % FMEL.length];
+    if(FLATM.beats >= FLATM.bar){ const bn = FBASS[Math.round(FLATM.bar/3) % FBASS.length]; musNote(a, FLATM.next, mf(bn), beat*2.6, 'sine', .07, FLATM.g); musNote(a, FLATM.next + beat, mf(bn + 7), beat*.9, 'sine', .03, FLATM.g); musNote(a, FLATM.next + beat*2, mf(bn + 12), beat*.9, 'sine', .025, FLATM.g); FLATM.bar += 3; }
+    if(m){ musNote(a, FLATM.next, mf(m + 12), Math.max(.8, b*beat*1.5), 'triangle', .06, FLATM.g); musNote(a, FLATM.next, mf(m + 24), .45, 'sine', .02, FLATM.g); }
+    FLATM.next += b*beat; FLATM.beats += b; if(FLATM.i % FMEL.length === FMEL.length - 1){ FLATM.beats = 0; FLATM.bar = 0; } FLATM.i++; }
+}
 // a swimming stroke: a soft watery swoosh as the arms push, then a little swirl of bubbles
 function swimStroke(){ const a = ac(); if(!a || a.state !== 'running' || !AMB.white) return; const t0 = a.currentTime + .02;
   nburst(a, t0, 'lowpass', 300, .8, .12, .55, a.destination, 1400);
@@ -2938,7 +2958,7 @@ function ambience(dt){
   if(!AMB.white) AMB.white = noiseBuf(a, 3, false);
   BEACH_K = mode === 'park' && cur && !player.zone ? Math.max(0, Math.min(1, (Math.abs(cur.root.position.x) - 44)/12)) : 0;
   const run = mode === 'park' && RUN_ZONE, inHome = mode === 'park' && player.zone === 'home';
-  { let xv = 0; if(inHome && cur){ const Z = ZONES.home, q = cur.root.position, dd = Math.hypot(q.x - Z.x, q.z - (Z.z + Z.hz - 1.5)); xv = .55*Math.max(.25, 1 - dd/16); } xmasTick(a, xv); }
+  { let xv = 0; if(inHome && cur){ const Z = ZONES.home, q = cur.root.position, dd = Math.hypot(q.x - Z.x, q.z - (Z.z + Z.hz - 1.5)); xv = .55*Math.max(.25, 1 - dd/16); } xmasTick(a, xv); flatTick(a, mode === 'park' && player.zone === 'flat' ? .5 : 0); }
   if(inHome && Math.random() < dt*7) nburst(a, now + .01, 'bandpass', 1800 + Math.random()*2500, 2, .03 + Math.random()*.04, .03 + Math.random()*.05, a.destination);
   const inSpace = mode === 'park' && cur && (player.zone === 'moon' || cur.root.position.y > 90 || cur.root.position.z > 800);
   const high = mode === 'park' && cur && !inSpace && (player.chute || cur.root.position.y > 34); // only up on top of the sky tower (or under the parachute)
@@ -2949,7 +2969,7 @@ function ambience(dt){
   if(mode === 'park' && cur){ const p = cur.root.position, d = Math.hypot(p.x, p.y, p.z); const k = Math.max(0, 1 - d/26); fv = .12*k*k; }
   AMB.fount.gain.setTargetAtTime(fv*.275, now, .4);
   // the pond is silent (no bubbles, no waves)
-  if(now > AMB.next){ if(!run) bird(a); AMB.next = now + 1.2 + Math.random()*3.8; }
+  if(now > AMB.next){ if(!run && player.zone !== 'flat' && player.zone !== 'home') bird(a); AMB.next = now + 1.2 + Math.random()*3.8; }
 }
 
 document.addEventListener('contextmenu', e => e.preventDefault());
@@ -3036,14 +3056,14 @@ const pedestal = new T.Group(); studio.add(pedestal);
 /* ============ park scene ============ */
 const park = new T.Scene();
 park.background = new T.Color(0xa9e2ff); park.fog = new T.Fog(0xa9e2ff, 70, 185);
-const HEMI = new T.HemisphereLight(0xffffff, 0x7fb069, .72); park.add(HEMI);
-const sun = new T.DirectionalLight(0xfff6e0, .78); sun.position.set(10,20,8); sun.castShadow = true;
+const HEMI = new T.HemisphereLight(0xffffff, 0x7fb069, .66); park.add(HEMI);
+const sun = new T.DirectionalLight(0xfff6e0, .64); sun.position.set(10,20,8); sun.castShadow = true;
 // the sun keeps the same direction and only slides along the ground in whole shadow-pixels,
 // so shadows don't swing or shimmer when the dino jumps or walks
 function followSun(p){ const st = 60/2048, x = Math.round(p.x/st)*st, z = Math.round(p.z/st)*st; sun.target.position.set(x, 0, z); sun.position.set(x + 30, 60, z + 24); }
 const BIG_SHADOWS = !(window.matchMedia && matchMedia('(pointer: coarse)').matches);
 if(BIG_SHADOWS) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
-sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .05; Object.assign(sun.shadow.camera, {left:-30,right:30,top:30,bottom:-30,near:1,far:120}); sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0005; sun.shadow.normalBias = .14; Object.assign(sun.shadow.camera, {left:-30,right:30,top:30,bottom:-30,near:1,far:120}); sun.shadow.camera.updateProjectionMatrix();
 park.add(sun); park.add(sun.target);
 const colliders = [], puddles = [], stars = [], movers = [];
 const POND = {x:22, z:-16, rx:8, rz:6};
@@ -3493,9 +3513,9 @@ function chip(e, size){ const sp = document.createElement('span'); sp.className 
 function starPrice(text){ const sp = document.createElement('span'); sp.className = 'p'; sp.append(text + ' '); const im = document.createElement('img'); im.className = 'pstar'; im.alt = '';
   const src = document.querySelector('.counter img'); if(src) im.src = src.src; sp.appendChild(im); return sp; }
 const TREATS = {
-  '🍦':{price:2, fx:'cold',  hint:'Брр, холодно!'},  '🍉':{price:1, fx:'giggle', hint:'Всё проходит'},
-  '🍭':{price:3, fx:'trail', hint:'Радужный след'},  '🍫':{price:3, fx:'fast',   hint:'Быстрый бег'},
-  '🍩':{price:2, fx:'jump',  hint:'Высокий прыжок'}, '🧁':{price:4, fx:'big',    hint:'Стать большим'},
+  '🍦':{price:1, fx:'cold',  hint:'Брр, холодно!'},  '🍉':{price:1, fx:'giggle', hint:'Всё проходит'},
+  '🍭':{price:2, fx:'trail', hint:'Радужный след'},  '🍫':{price:2, fx:'fast',   hint:'Быстрый бег'},
+  '🍩':{price:1, fx:'jump',  hint:'Высокий прыжок'}, '🧁':{price:2, fx:'big',    hint:'Стать большим'},
 };
 const RIDE_SPOTS = [{x:24, z:18, r:13.5}, {x:-30, z:4, r:8.5}, {x:-9, z:29, r:7}, {x:14, z:34, r:5}, {x:32, z:-7, r:7}, {x:29, z:-12, r:5}, {x:-32, z:-18, r:7}, {x:-28, z:-14, r:4}];
 const SHOPS = [
@@ -3661,7 +3681,7 @@ function freeSpot(minR, maxR, pad){
     }
   });
   const leafs = [0x5fbf4a, 0x4fae5f, 0x7ccf5a, 0xff9fd2];
-  for(let i=0;i<46;i++){
+  for(let i=0;i<0;i++){ /* (trees are now spread evenly over the whole land later, in fieldDecor) */
     const p = freeSpot(i < 6 ? 8 : 19, 42, 1.6); if(!p) continue;
     const t = new T.Group(); t.position.set(p.x, 0, p.z); t.userData.decor = 1; t.userData.noAO = 1; park.add(t);
     const s = rnd(.85, 1.35), lc = leafs[i%7===0 ? 3 : i%3];
@@ -3677,7 +3697,7 @@ function freeSpot(minR, maxR, pad){
     colliders.push({x:p.x, z:p.z, r:.55*s});
   }
   // bushes & flowers
-  for(let i=0;i<26;i++){ const p = freeSpot(6, 44, .8); if(!p) continue; const b = new T.Group(); b.position.set(p.x,0,p.z); b.userData.decor = 1; park.add(b);
+  for(let i=0;i<0;i++){ const p = freeSpot(6, 44, .8); if(!p) continue; const b = new T.Group(); b.position.set(p.x,0,p.z); b.userData.decor = 1; park.add(b);
     for(let k=0;k<3;k++) b.add(at(ell(.55,.45,.55,M(0x56b04a),12), (k-1)*.45, .35, (k%2)*.2));
     if(i%2) for(let k=0;k<3;k++) b.add(at(ell(.09,.09,.09,M(0xffffff),6),(k-1)*.45,.75,.35));
     BUSHES.push({g:b, x:p.x, z:p.z, wob:0, in:{}, cd:0}); b.userData.bush = BUSHES[BUSHES.length - 1]; }
@@ -3813,7 +3833,7 @@ function freeSpot(minR, maxR, pad){
     for(let i=0;i<9;i++){ const pz = -60 + i*16 + rnd(-4, 4); if(SX > 0 && ((pz > -38 && pz < -14) || (pz > 8 && pz < 25))) continue; if(SX < 0 && pz > -42 && pz < -18) continue; /* the big slide comes down here */ /* keep the football pitch and the runway clear */ palm(SX*rnd(58, 84), pz, rnd(6.5, 9.5), rnd(.4, 1.2)); }
     // umbrellas with towels, a beach ball and a sandcastle
     const stripes = [[0xff5e5e, 0xffffff], [0x5aa9f0, 0xffffff], [0xffd23f, 0xff7eb6]];
-    for(let i=0;i<4;i++){ const g = new T.Group(); let uz = -30 + i*22 + rnd(-4, 4); if(SX < 0 && uz < -12) uz = 72; /* keep clear of the big slide coming down to the sea */ g.position.set(SX*rnd(70, 86), LOW + .05, uz); park.add(g);
+    for(let i=0;i<4;i++){ const g = new T.Group(); let uz = -30 + i*22 + rnd(-4, 4); if(SX < 0 && uz < -12) uz = 72; /* keep clear of the big slide coming down to the sea */ if(SX > 0 && uz > -38 && uz < -14) uz = 52; /* and off the football pitch */ if(SX < 0 && uz > 10 && uz < 50) uz = 62; /* and out of the dragon's beach */ g.position.set(SX*rnd(70, 86), LOW + .05, uz); park.add(g);
       g.add(at(cyl(.06, .06, 3, M(0xffffff), 6), 0, 1.5, 0));
       const um = new T.Mesh(new T.ConeGeometry(1.8, .8, 12, 1, true), new T.MeshToonMaterial({color:stripes[i%3][0], gradientMap:GRAD, side:T.DoubleSide})); um.position.y = 3.1; g.add(um);
       const um2 = new T.Mesh(new T.ConeGeometry(1.82, .81, 12, 1, true, 0, Math.PI/6), M(stripes[i%3][1], {side:T.DoubleSide}));
@@ -3835,7 +3855,7 @@ function freeSpot(minR, maxR, pad){
       for(const sz of [-1, 1]){ const post = cyl(.16, .18, 2.6, M(0xffffff), 8); post.position.set(SX*46.5, 1.3, sz*2.6); park.add(post); }
       const arch = new T.Mesh(new T.TorusGeometry(2.6, .14, 8, 24, Math.PI), M(0x5aa9f0)); arch.position.set(SX*46.5, 2.6, 0); arch.rotation.y = Math.PI/2; park.add(arch);
       setTimeout(() => { const sg = new T.Mesh(new T.CircleGeometry(.65, 28), emojiMat('🏖', '#ffffff')); sg.position.set(SX*46.5, 4.9, 0); park.add(sg); BILLBOARDS.push(sg); }, 0); }
-    for(let i=0;i<10;i++){ const sh = ell(.18, .08, .14, M([0xffb3c8, 0xffffff, 0xffd8a8][i%3]), 8); sh.position.set(SX*rnd(60, 92), LOW + .08, rnd(-60, 75)); park.add(sh); }
+    for(let i=0;i<10;i++){ const sh = ell(.18, .08, .14, M([0xffb3c8, 0xffffff, 0xffd8a8][i%3]), 8); let shz = rnd(-60, 75); if(SX > 0 && shz > -37 && shz < -15) shz += 30; sh.position.set(SX*rnd(60, 92), LOW + .08, shz); park.add(sh); }
   }
   // a huge rainbow over the mountains in the north, arching above the waterfall
   { const cols = [0xff4d4d, 0xff9a3c, 0xffe14d, 0x5fd35a, 0x4db4ff, 0x5b6cff, 0xb46cff], R0 = 72, bw = 3.6; // a huge arch right over the obstacle run, wide enough for the slide, the plane and the race track to pass under
@@ -4124,7 +4144,7 @@ function makeCoaster(){
   const table = []; { let u = 0, k = 0; while(u < 2 && k < 4000){ table.push(u); const y = curve.getPointAt(u % 1).y; const v = u < .2 ? 3 : Math.min(13, 2.5 + Math.sqrt(Math.max(0, 2*9.8*(yTop - y)))*.75); u += v*.05/L; k++; } table.push(2); }
   const st = curve.getPointAt(0), stT = curve.getTangentAt(0), inward = V(-stT.z, 0, stT.x).normalize();
   const toPark = V(-st.x, 0, -st.z).normalize(), out = inward.dot(toPark) > 0 ? inward : inward.clone().negate();
-  const R = {id:'coaster', title:'Американские горки', emoji:'🎢', price:5, D:(table.length - 1)*.05, carts:{}};
+  const R = {id:'coaster', title:'Американские горки', emoji:'🎢', price:3, D:(table.length - 1)*.05, carts:{}};
   R.entrance = V(st.x, 0, st.z).addScaledVector(out, 3); R.exitAng = Math.atan2(out.x, out.z);
   R.exit = R.entrance.clone().addScaledVector(out, 1);
   function cartMesh(col){
@@ -4166,7 +4186,7 @@ function makeCoaster(){
 }
 function makeWheel(){
   const C = V(-30, 9, 9.5), Rr = 7, n = V(30, 0, -9.5).normalize(), /* between the west beach path and the teacups, facing the fountain */ s = V().crossVectors(UP, n).normalize(), w = Math.PI*2/30, N = 8;
-  const R = {id:'wheel', title:'Колесо обозрения', emoji:'🎡', price:3, D:30};
+  const R = {id:'wheel', title:'Колесо обозрения', emoji:'🎡', price:2, D:30};
   R.entrance = V(C.x, 0, C.z).addScaledVector(n, 4.2); R.exitAng = Math.atan2(n.x, n.z); R.exit = R.entrance.clone().addScaledVector(n, 1);
   const hang = (k, T0) => { const a = w*T0 + k*Math.PI*2/N; return C.clone().addScaledVector(s, Math.sin(a)*Rr).addScaledVector(UP, -Math.cos(a)*Rr); };
   const cols = [0xff5e5e, 0xffa444, 0xffd23f, 0x6cc04a, 0x5aa9f0, 0xb07cff, 0xff7eb6, 0x3fc6a8];
@@ -4195,7 +4215,7 @@ function makeWheel(){
 }
 function makeCarousel(){
   const K = V(-10.5, 0, 34), Rr = 3.3, w = .55, N = 6, n = V(-K.x, 0, -K.z).normalize(), entA = Math.atan2(n.z, n.x);
-  const R = {id:'carousel', title:'Карусель', emoji:'🎠', price:2, D:24};
+  const R = {id:'carousel', title:'Карусель', emoji:'🎠', price:1, D:24, trigR:1.8}; /* the button shows only right at the sign */
   R.entrance = K.clone().addScaledVector(n, 6.2); R.exitAng = Math.atan2(n.x, n.z); R.exit = R.entrance.clone().addScaledVector(n, 1);
   const cols = [0xff7eb6, 0xffd23f, 0x5aa9f0, 0x7ee081, 0xb07cff, 0xffa444];
   const seat = (k, T0) => { const phi = k*Math.PI*2/N - w*T0, bob = .75 + .35*Math.sin(T0*2.2 + k*1.7);
@@ -4224,7 +4244,7 @@ function makeCarousel(){
 }
 function makeTower(){
   const P0 = V(10.2, 0, 42.4), n = V(-P0.x, 0, -P0.z).normalize(), a0 = Math.atan2(n.z, n.x);
-  const R = {id:'tower', title:'Башня-прыгалка', emoji:'🚀', price:4, D:12, used:{}};
+  const R = {id:'tower', title:'Башня-прыгалка', emoji:'🚀', price:2, D:12, used:{}};
   R.entrance = P0.clone().addScaledVector(n, 4); R.exitAng = Math.atan2(n.x, n.z); R.exit = R.entrance.clone().addScaledVector(n, 1);
   const ease = x => x*x*(3 - 2*x);
   const yAt = tt => tt < 5 ? 1.2 + 14.8*ease(tt/5) : tt < 7 ? 16 + Math.sin(tt*40)*.05 : tt < 8.1 ? 16 - 12*Math.pow((tt - 7)/1.1, 2) : tt < 9.6 ? 4 - 2.8*(1 - Math.pow(1 - (tt - 8.1)/1.5, 2)) : 1.2;
@@ -4261,7 +4281,7 @@ function makeSlide(){
   const endP = curve.getPointAt(1), endT = curve.getTangentAt(1), flat = V(endT.x, 0, endT.z).normalize();
   const land = endP.clone().addScaledVector(flat, 3.2).setY(0);
   const toPark = V(-TW.x, 0, -TW.z).normalize();
-  const R = {id:'slide', title:'Водная горка', emoji:'💦', price:2, D:slideT + 3.2};
+  const R = {id:'slide', title:'Водная горка', emoji:'💦', price:1, D:slideT + 3.2};
   const OFF = 2.3; // the second slide runs right next to the first one
   const frame = (u, off) => { const p = curve.getPointAt(u), t = curve.getTangentAt(u), s = V().crossVectors(t, UP).normalize(), n = V().crossVectors(s, t).normalize(); if(off) p.addScaledVector(s, off); return {p, t, s, n}; };
   const F0 = frame(0, OFF/2), FWD = V(F0.t.x, 0, F0.t.z).normalize(), TWC = F0.p.clone().setY(0).addScaledVector(FWD, -2.3);
@@ -4324,7 +4344,7 @@ function makeSlide(){
 function makeSkyTower(){
   const B = V(-32, 0, -18), TOP = 42, DECK_R = 7.5, out = V(-B.x, 0, -B.z).normalize(), side = V().crossVectors(UP, out).normalize();
   const shaft = B.clone().addScaledVector(out, 2.9);
-  const R = {id:'skytower', title:'Башня с парашютом', emoji:'🪂', price:4, D:10.6};
+  const R = {id:'skytower', title:'Башня с парашютом', emoji:'🪂', price:2, D:10.6};
   R.entrance = B.clone().addScaledVector(out, 5.2).addScaledVector(side, 2.6); R.exitAng = Math.atan2(out.x, out.z); R.exit = R.entrance.clone();
   R.deck = {x:B.x, z:B.z, r:DECK_R, top:TOP};
   const ease = x => x*x*(3 - 2*x);
@@ -4379,7 +4399,7 @@ for(let k=0;k<10;k++){ const a = k*.7, r = 6 + k*1.6, y = 36 - k*3.2; const x = 
 /* ============ teacups: a turning floor with four spinning cups ============ */
 function makeTeacups(){
   const K = V(-27, 0, 24), Rr = 2.9, w = .32, sw = 1.5, N = 4, n = V(-K.x, 0, -K.z).normalize(), entA = Math.atan2(n.z, n.x);
-  const R = {id:'teacups', title:'Чашки', emoji:'☕', price:2, D:22, noWait:true};
+  const R = {id:'teacups', title:'Чашки', emoji:'☕', price:1, D:22, noWait:true};
   R.entrance = K.clone().addScaledVector(n, 7); R.exitAng = Math.atan2(n.x, n.z); R.exit = R.entrance.clone().addScaledVector(n, 1);
   const cols = [0xff7eb6, 0x5aa9f0, 0xffd23f, 0x7ee081];
   const cupAt = (k, T0) => { const phi = k*Math.PI*2/N + w*T0; return V(K.x + Math.cos(phi)*Rr, 0, K.z + Math.sin(phi)*Rr); };
@@ -4561,7 +4581,7 @@ const PTERA = (() => {
   const TOUR = tourCurve([[B.x - 6, 44, B.z + 10], [-70, 30, -14], [-92, 16, 20], [-82, 22, 58], [-40, 40, 66], [0, 46, 62], [38, 36, 56], [76, 16, 40], [88, 14, 0], [74, 20, -28],
     [44, 32, -44], [12, 36, -48], [-6, 26, -10], [4, 22, 18], [-20, 34, 30]]);
   const loop = T => TOUR.getPointAt(Math.max(0, Math.min(1, (T - 4)/39)) % 1);
-  const R = flightRide({id:'ptera', title:'Птеранодон', emoji:'🦅', price:5, D:48, y:top, seats:[V(0, 1.5, -.3), V(0, 1.5, -1.8)], camBack:12, camUp:4, restDir:out.clone().negate(),
+  const R = flightRide({id:'ptera', title:'Птеранодон', emoji:'🦅', price:3, D:48, y:top, seats:[V(0, 1.5, -.3), V(0, 1.5, -1.8)], camBack:12, camUp:4, restDir:out.clone().negate(),
     startHint:'Держись крепче! 🦅',
     path:T => { if(T <= 0) return P0.clone(); const D = 48; if(T < 4) return P0.clone().lerp(loop(T), easeIO(T/4)); if(T > D - 5) return loop(T).lerp(P0, easeIO((T - (D - 5))/5)); return loop(T); },
     bank:T => T > 4 && T < 43 ? turnBank(loop, 1.4)(T) : 0, jumpOff:true, startHint:'Держись крепче! 🦅 В небе жми ⬆ — прыгай с парашютом 🪂'});
@@ -4600,7 +4620,7 @@ const PLANE = (() => {
     if(T < 7){ const u = T/7; return RW(LEN*u*u).setY(G + .9 + Math.max(0, (u - .55))*14); }
     if(T < LAND_T) return circ(T);
     const u = Math.min(1, (T - LAND_T)/5), e = 1 - (1 - u)*(1 - u); return RW(LEN*(1 - e) + 1.5*e).setY(G + .9); }; // touch down and roll back to the start
-  const R = flightRide({id:'plane', title:'Самолёт', emoji:'✈️', price:5, D, y:G, seats:[V(0, 1.15, -.2), V(0, 1.15, -1.4)], camBack:11, camUp:4.5, restDir:DIR.clone(), path,
+  const R = flightRide({id:'plane', title:'Самолёт', emoji:'✈️', price:3, D, y:G, seats:[V(0, 1.15, -.2), V(0, 1.15, -1.4)], camBack:11, camUp:4.5, restDir:DIR.clone(), path,
     bank:T => T > 7.5 && T < LAND_T - 1 ? turnBank(circ, 1.2)(T) : 0, jumpOff:true, startHint:'Полетели! В небе жми ⬆ — и прыгай с парашютом 🪂'});
   R.entrance = RW(-1).addScaledVector(SIDE, 3.2).setY(G); R.exit = R.entrance.clone(); R.exitAng = Math.atan2(-SIDE.x, -SIDE.z); { const c = RW(.5); R.around = {x:c.x, z:c.z, r:4.2}; }
   R.tick = (tt) => { if(tt > 10 && !R.told){ R.told = 1; showHint('Жми ⬆ — можно прыгнуть с парашютом! 🪂'); } if(tt > LAND_T && !R.landed){ R.landed = 1; showHint('Мягкая посадка! ✈️'); } if(tt < 1) R.told = R.landed = 0; };
@@ -4736,7 +4756,7 @@ const ROCKET = (() => {
     if(T < 30) return SPACE.path((T - 12)/18);
     const u = Math.min(1, (T - 30)/6), A = SPACE.path(1); return A.lerp(TOPM, easeIO(u)); };
   const flat = T => T > 12 && T < 30;
-  const R = {id:'rocket', title:'Ракета на Луну', emoji:'🚀', price:8, D:36.2, noWait:false, joinSlot:() => 0, pickSlot:() => 0, startHint:'3… 2… 1… Пуск! 🚀', dz:-1};
+  const R = {id:'rocket', title:'Ракета на Луну', emoji:'🚀', price:4, D:36.2, noWait:false, joinSlot:() => 0, pickSlot:() => 0, startHint:'3… 2… 1… Пуск! 🚀', dz:-1};
   R.entrance = PAD.clone().add(V(0, 0, 4.6)); R.exit = R.entrance.clone(); R.exitAng = 0; R.around = {x:PAD.x, z:PAD.z, r:5};
   R.pose = (tt, slot, key, t0, seat) => { const c = path(tt), sd = (seat ? -.55 : .55)*RS_;
     if(flat(tt)){ const pos = c.clone().add(V(sd, -1.25, -4.5)); return {pos, q:orientQ(pos, V(0, 0, -1)), camPos:pos.clone().add(V(0, 5, 13)), camTgt:pos.clone().add(V(0, 1, -6))}; }
@@ -4853,7 +4873,7 @@ const CARS = (() => {
   const phase = (t0, seat) => ((Math.abs(Math.round(t0*100)) % 997)*.37 + seat*2.4);
   const dist = (t, t0, seat) => { if(t <= 0) return 0; const ph = phase(t0, seat), te = t < 2.5 ? t*t/5 : t - 1.25; return BASE*(te - A/WV*(Math.cos(WV*te + ph) - Math.cos(ph))); }; // a smooth start, then racing
   const finishT = (t0, seat) => { let t = 0; while(dist(t, t0, seat) < L && t < 200) t += .02; return t; };
-  const R = {id:'cars', title:'Гонки на машинках', emoji:'🏎️', price:3, D:L/BASE + 9, startHint:'На старт… Внимание… Марш! 🏁 Жми ⬆ — бибикать!', cars:{}};
+  const R = {id:'cars', title:'Гонки на машинках', emoji:'🏎️', price:2, D:L/BASE + 9, startHint:'На старт… Внимание… Марш! 🏁 Жми ⬆ — бибикать!', cars:{}};
   const S0 = fr(0), E1 = fr(1);
   R.entrance = S0.p.clone().addScaledVector(S0.t, -2).addScaledVector(S0.s, -4.6).setY(0); R.exit = E1.p.clone().addScaledVector(E1.t, 4).setY(0); R.exitAng = Math.atan2(E1.t.x, E1.t.z) + Math.PI; R.noPath = false;
   function carMesh(col){ const g = new T.Group(), body = M(col), dark = M(0x2b2350);
@@ -4956,7 +4976,7 @@ function makeBigSlide(){
   const slideT = (table.length - 1)*.05;
   const endP = curve.getPointAt(1), endT = curve.getTangentAt(1), flat = V(endT.x, 0, endT.z).normalize();
   const land = endP.clone().addScaledVector(flat, 3.5).setY(-1.15);
-  const R = {id:'bigslide', title:'Длинная горка в море', emoji:'🌊', price:4, D:slideT + 3.2, y:TOP, noPath:true, startHint:'Держись! Едем до самого моря! 🌊'};
+  const R = {id:'bigslide', title:'Длинная горка в море', emoji:'🌊', price:2, D:slideT + 3.2, y:TOP, noPath:true, startHint:'Держись! Едем до самого моря! 🌊'};
   const OFF = 2.3;
   const frame = (u, off) => { const p = curve.getPointAt(u), t = curve.getTangentAt(u), s2 = V().crossVectors(t, UP).normalize(), n = V().crossVectors(s2, t).normalize(); if(off) p.addScaledVector(s2, off); return {p, t, s:s2, n}; };
   const uOf = i => { let best = 0, bd = 1e9; for(let k=0;k<=2000;k++){ const d = curve.getPointAt(k/2000).distanceTo(pts[i]); if(d < bd){ bd = d; best = k/2000; } } return best; };
@@ -5037,7 +5057,7 @@ movers.push((tt, dt) => { const T0 = WT(); RIDES.forEach(R => R.update && R.upda
 let rideOpen = null, rideSig = 0, rideYaw = 0, rideLift = 0, rideHold = 0, chuteMesh = null;
 movers.push(() => {
   let near = null;
-  if(cur && mode === 'park' && !player.ride){ const p = cur.root.position; RIDES.forEach(R => { const A = R.around; if((A ? Math.hypot(p.x - A.x, p.z - A.z) < A.r : Math.hypot(p.x - R.entrance.x, p.z - R.entrance.z) < 2.6) && Math.abs(p.y - (R.y || 0)) < 1.6) near = R; }); } // rides with a ring around them open from any side
+  if(cur && mode === 'park' && !player.ride){ const p = cur.root.position; RIDES.forEach(R => { const A = R.around; if((A ? Math.hypot(p.x - A.x, p.z - A.z) < A.r : Math.hypot(p.x - R.entrance.x, p.z - R.entrance.z) < (R.trigR || 3.6)) && Math.abs(p.y - (R.y || 0)) < 1.6) near = R; }); } // rides with a ring around them open from any side
   const sig = near && joinableFor(near) ? joinableFor(near).t0 : (near && liftBusy(near) ? -1 : 0);
   if(near !== rideOpen){ rideOpen = near; rideSig = sig; if(near){ renderRide(near); SFX.ding(); } else if(!shopOpen) $('shop').classList.remove('on'); }
   else if(near && sig !== rideSig){ rideSig = sig; renderRide(near); if(sig) SFX.ding(); }
@@ -5164,6 +5184,9 @@ setTimeout(function mergeStatic(){
     const mg = new T.BufferGeometry(); mg.setAttribute('position', new T.BufferAttribute(pos, 3)); mg.setAttribute('normal', new T.BufferAttribute(nor, 3)); if(uv) mg.setAttribute('uv', new T.BufferAttribute(uv, 2)); mg.setIndex(new T.BufferAttribute(idx, 1)); mg.computeBoundingSphere();
     const mm = new T.Mesh(mg, mat); mm.castShadow = cast; mm.receiveShadow = true; mm.userData.merged = 1; if(noAO) mm.userData.noAO = 1; park.add(mm); }
   for(const o of done) if(o.parent) o.parent.remove(o);
+  /* trees and palms on their own layer: drawn again on top after the soft shading, so the shading never sits on them or shows through them */
+    for(const c of park.children){ if(typeof cur !== 'undefined' && cur && c === cur.root) continue; c.traverse(o => { if(o.isMesh && o.castShadow) o.receiveShadow = false; }); } /* things that throw a shadow don't catch one: shadows lie on the ground and floors only, so no stripy shadow on walls, hedges and trees */
+  park.traverse(o => { if(o.isLight) o.layers.enable(2); }); for(const o of park.children) if(o.userData.noAO) o.traverse(q => q.layers.enable(2));
   for(const o of [...park.children]) if((o.userData.merge || o.userData.decor) && !o.isMesh && !o.userData.anim){ let any = false; o.traverse(q => { if(q.isMesh) any = true; }); if(!any) park.remove(o); }
   // nothing left to sway or rustle for the merged trees and bushes
   const inPark = o => { for(let q = o; q; q = q.parent) if(q === park) return true; return false; };
@@ -5186,9 +5209,10 @@ setTimeout(function fieldDecor(){ // runs once everything else in the park has b
     if(rc.intersectObjects(park.children, true).some(h => h.object.isMesh && h.object.visible && h.point.y > .01 && h.point.y < .3)) return true; } return false; };
   const isDecor = o => { for(let q = o; q; q = q.parent) if(q.userData && (q.userData.decor || q.userData.post)) return true; return false; };
   const built = (x, z, pad) => { for(const [dx, dz] of [[0, 0], [pad, 0], [-pad, 0], [0, pad], [0, -pad]]){ rc.set(V(x + dx, 30, z + dz), V(0, -1, 0)); rc.far = 31;
-    if(rc.intersectObjects(park.children, true).some(h => h.object.isMesh && h.object.visible && h.point.y > .35 && h.point.y < 28 && !isDecor(h.object) && !(h.object.material && h.object.material.isMeshBasicMaterial && h.object.material.color && h.object.material.color.getHex() === 0xffffff))) return true; } return false; };
+    if(rc.intersectObjects(park.children, true).some(h => h.object.isMesh && h.point.y > .35 && h.point.y < 28 && !isDecor(h.object) && !(h.object.material && h.object.material.isMeshBasicMaterial && h.object.material.color && h.object.material.color.getHex() === 0xffffff))) return true; } return false; };
   // older decorations that ended up under or inside a ride are tucked away
-  for(const o of [...park.children]) if(o.userData.decor && o.visible && built(o.position.x, o.position.z, .6)){ o.visible = false; if(o.userData.bush) o.userData.bush.gone = true;
+  const onPitch = (x, z) => x > FB.f.x0 - 3 && x < FB.f.x1 + 3 && z > FB.f.z0 - 3 && z < FB.f.z1 + 3; // nothing decorative on the beach football pitch
+  for(const o of [...park.children]) if(o.userData.decor && o.visible && (built(o.position.x, o.position.z, .6) || onPitch(o.position.x, o.position.z))){ o.visible = false; if(o.userData.bush) o.userData.bush.gone = true;
     for(let i=colliders.length-1;i>=0;i--) if(Math.abs(colliders[i].x - o.position.x) < .01 && Math.abs(colliders[i].z - o.position.z) < .01) colliders.splice(i, 1); }
   const ok = (x, z, pad, rnd2) => {
     if(Math.abs(x) > LAND.x - 1 || z > LAND.z1 - 2 || z < LAND.z0 + 2) return false;
@@ -5200,6 +5224,7 @@ setTimeout(function fieldDecor(){ // runs once everything else in the park has b
     if(x > CASTLE_SITE.x0 - 1 && x < CASTLE_SITE.x1 + 1 && z > CASTLE_SITE.z0 - 2) return false;
     if(Math.hypot(x - 25, z - 83) < 12) return false; // the waterfall pool
     if(Math.hypot(x - FW.x, z - FW.z) < 6 + pad) return false; // keep the fireworks pad clear
+    if(Math.hypot(x - 20, z + 34) < 11 + pad) return false; // nor anything near the moon rocket
     if(RIDES.some(R => R.entrance && R.entrance.z < 120 && Math.hypot(R.entrance.x - x, R.entrance.z - z) < 4.5 + pad)) return false;
     if(colliders.some(c => Math.hypot(c.x - x, c.z - z) < c.r + .6 + pad)) return false;
     if(!spotOK(x, z, pad)) return false;
@@ -5216,7 +5241,11 @@ setTimeout(function fieldDecor(){ // runs once everything else in the park has b
   for(const o of park.children) if((o.userData.decor || o.userData.post) && Math.hypot(o.position.x - FW.x, o.position.z - FW.z) < 6){ o.visible = false; if(o.userData.bush) o.userData.bush.gone = true; if(o.userData.post) o.userData.post.gar.forEach(x => x.visible = false);
     for(let i=colliders.length-1;i>=0;i--) if(Math.abs(colliders[i].x - o.position.x) < .01 && Math.abs(colliders[i].z - o.position.z) < .01) colliders.splice(i, 1); }
   const leafs = [0x5fbf4a, 0x4fae5f, 0x7ccf5a, 0xff9fd2];
-  for(let n=0;n<55;n++){ const p = pickSpread(1.2); if(!p) continue; const {x, z} = p;
+  /* trees and bushes on a jittered grid: one per square where there's room, so they're spread evenly everywhere */
+  const gridSpots = (step, off, pad, keep) => { const out = []; for(let gz = LAND.z0 + 4 + off; gz < LAND.z1 - 2; gz += step) for(let gx = -LAND.x + 3 + off; gx < LAND.x - 2; gx += step){ if(r2(0, 1) > keep) continue;
+      for(let k=0;k<6;k++){ const x = gx + r2(-step*.35, step*.35), z = gz + r2(-step*.35, step*.35); if(ok(x, z, pad)){ out.push({x, z}); break; } } } return out; };
+  const TREE_SPOTS = gridSpots(10.5, 0, 1.2, 1), BUSH_SPOTS = gridSpots(10.5, 5.25, .7, .5);
+  for(let n=0;n<TREE_SPOTS.length;n++){ const p = TREE_SPOTS[n]; const {x, z} = p;
     const t = new T.Group(); t.position.set(x, 0, z); t.userData.decor = 1; t.userData.noAO = 1; park.add(t);
     const sc = r2(.9, 1.5), lc = leafs[n % 7 === 0 ? 3 : n % 3];
     t.add(at(cyl(.22*sc, .3*sc, 1.6*sc, M(0x9c6b43), 10), 0, .8*sc, 0));
@@ -5225,7 +5254,7 @@ setTimeout(function fieldDecor(){ // runs once everything else in the park has b
     if(lc !== 0xff9fd2 && n % 4 === 0) for(let k=0;k<5;k++) cr.add(at(ell(.13*sc, .13*sc, .13*sc, M(0xff4d4d), 8), Math.cos(k*1.3)*1.1*sc, (.5 + (k%3)*.35)*sc, Math.sin(k*1.3)*1.1*sc));
     SWAY.push({g:cr, ph:r2(0, 6.28), sp:r2(.7, 1.05), amp:r2(.025, .045)});
     t.traverse(o => { if(o.isMesh) o.castShadow = true; }); colliders.push({x, z, r:.55*sc}); }
-  for(let n=0;n<45;n++){ const p = pickSpread(.7); if(!p) continue; const b = new T.Group(); b.position.set(p.x, 0, p.z); b.userData.decor = 1; park.add(b);
+  for(let n=0;n<BUSH_SPOTS.length;n++){ const p = BUSH_SPOTS[n]; const b = new T.Group(); b.position.set(p.x, 0, p.z); b.userData.decor = 1; park.add(b);
     for(let k=0;k<3;k++) b.add(at(ell(.55, .45, .55, M(0x56b04a), 12), (k-1)*.45, .35, (k%2)*.2));
     if(n % 2) for(let k=0;k<3;k++) b.add(at(ell(.09, .09, .09, M([0xffffff, 0xff9fd2, 0xffd23f][n % 3]), 6), (k-1)*.45, .75, .35));
     BUSHES.push({g:b, x:p.x, z:p.z, wob:0, in:{}, cd:0}); b.userData.bush = BUSHES[BUSHES.length - 1]; }
@@ -5269,7 +5298,7 @@ setTimeout(function fieldDecor(){ // runs once everything else in the park has b
     movers.push(tt => { let z = z0 + tt*sp; z = ((z + 80) % 180 + 180) % 180 - 80; g.position.set(x0, -1.3 + Math.sin(tt*1.3 + ph)*.15, z); g.rotation.set(Math.sin(tt*1.1 + ph)*.05, sp > 0 ? 0 : Math.PI, Math.sin(tt*.9 + ph)*.06); g.rotation.y += Math.PI/2; }); }
 })();
 /* ============ fireworks pad: pay stars, rockets fly up and burst into colourful sparkles (the friend sees them too) ============ */
-const FW = {price:3, n:0, mine:null, show:0};
+const FW = {price:2, n:0, mine:null, show:0};
 (function buildFireworksPad(){
   // a fixed spot on the path ring, away from ride entrances, so both players have it in the same place
   let best = null;
@@ -5509,8 +5538,8 @@ function tex(w, h, fn){ const c = document.createElement('canvas'); c.width = w;
     lights.forEach((b, i) => { b.material.color.setHSL(((tt*.15 + i*.13) % 1), .9, .6 + .2*Math.sin(tt*4 + i)); });
     star.rotation.y = tt;
     const inside = player.zone === 'home' && mode === 'park', fk = .8 + Math.sin(tt*13)*.12 + Math.sin(tt*7.3)*.1;
-    HOME_FX.dim += ((inside ? 1 : 0) - HOME_FX.dim)*.08;
-    sun.intensity = .78*(1 - HOME_FX.dim*.92); HEMI.intensity = .72*(1 - HOME_FX.dim*.78);
+    HOME_FX.dim += ((inside ? 1 : player.zone === 'flat' && mode === 'park' ? .62 : 0) - HOME_FX.dim)*.08; /* the flat gets a cosy evening light too */
+    sun.intensity = .64*(1 - HOME_FX.dim*.92); HEMI.intensity = .66*(1 - HOME_FX.dim*.78);
     HOME_FX.fireL.intensity = HOME_FX.dim*1.5*fk; HOME_FX.treeL.intensity = HOME_FX.dim*(1.1 + Math.sin(tt*2)*.25);
     if(HOME_FX.dim > .01) HOME_FX.bulbs.forEach((b, i) => { const on = ((Math.floor(tt*2) + i) % 3) !== 0; b.scale.setScalar(on ? .1 : .06); });
   });
@@ -5583,35 +5612,317 @@ function mazeStep(lp){
 movers.push(() => { if(!cur || mode !== 'park' || player.ride) return; const p = cur.root.position;
   if(!MZ.diceT && Math.hypot(p.x - MZ.dice.x, p.z - MZ.dice.z) < 1.1 && p.y < 1){ MZ.diceT = 1; shuffleMaze((Math.random()*2e9|0) + 1, Date.now(), true); }
   else if(MZ.diceT && Math.hypot(p.x - MZ.dice.x, p.z - MZ.dice.z) > 1.8) MZ.diceT = 0; });
-/* ---- Liza's castle will stand here: a big building site north of the park, through a gate ---- */
-const CASTLE_SITE = {x0:-24, x1:15, z0:48.5, z1:74};
-(function castleSite(){
-  const S = CASTLE_SITE, w = S.x1 - S.x0, d = S.z1 - S.z0 + 3;
-  const pl = new T.Mesh(new T.BoxGeometry(w, 1.3, d), M(0x8fd468)); pl.position.set((S.x0 + S.x1)/2, -.67, (S.z0 + S.z1)/2 - 1); // (now just under the field) pl.receiveShadow = true; park.add(pl);
-  const lot = new T.Mesh(new T.PlaneGeometry(30, 18), M(0xf3d9a4)); lot.rotation.x = -Math.PI/2; lot.position.set(0, .02, 63); lot.receiveShadow = true; park.add(lot);
-  // the outline of the future castle: walls and round towers drawn on the ground
-  const ol = M(0xff9fd2);
-  for(const [x, z, ww, dd] of [[0, 55, 26, .4], [0, 71, 26, .4], [-13, 63, .4, 16], [13, 63, .4, 16]]) park.add(at(new T.Mesh(new T.BoxGeometry(ww, .08, dd), ol), x, .06, z));
-  for(const [x, z] of [[-13, 55], [13, 55], [-13, 71], [13, 71], [0, 66]]){ const r = new T.Mesh(new T.RingGeometry(1.6, 2, 28), ol); r.rotation.x = -Math.PI/2; r.position.set(x, .07, z); park.add(r); }
-  // striped barriers around the site
-  for(let x = -14; x <= 14; x += 3.5) for(const z of [53.5, 72.5]){ const b = new T.Group(); b.position.set(x, 0, z); park.add(b);
-    for(const sx of [-.7, .7]) b.add(at(cyl(.06, .06, 1, M(0xffffff), 6), sx, .5, 0));
-    const bar = new T.Mesh(new T.BoxGeometry(1.7, .3, .1), M(Math.round(x) % 2 ? 0xff5e5e : 0xffffff)); bar.position.y = .85; b.add(bar); }
-  // traffic cones, a pile of bricks and a little crane
-  for(const [x, z] of [[-8, 52], [8, 52], [-15, 60], [15, 66], [4, 52.5]]){ park.add(at(cone(.35, .9, M(0xff8a3c), 12), x, .45, z)); park.add(at(new T.Mesh(new T.BoxGeometry(.8, .1, .8), M(0xff8a3c)), x, .05, z)); }
-  for(let i=0;i<12;i++){ const b = new T.Mesh(new T.BoxGeometry(.8, .4, .4), M(i%2 ? 0xffb3c8 : 0xff9fd2)); b.position.set(-18 + (i%4)*.85, .2 + Math.floor(i/4)*.42, 64 + (Math.floor(i/4)%2)*.2); park.add(b); }
-  const cr = new T.Group(); cr.position.set(18, 0, 62); park.add(cr);
-  cr.add(at(new T.Mesh(new T.BoxGeometry(1, 10, 1), M(0xffd23f)), 0, 5, 0)); const arm = new T.Group(); arm.position.y = 10; cr.add(arm);
-  arm.add(at(new T.Mesh(new T.BoxGeometry(9, .6, .6), M(0xffd23f)), -3, 0, 0)); arm.add(at(new T.Mesh(new T.BoxGeometry(1.4, 1.2, 1.2), M(0x5aa9f0)), 1.4, .9, 0));
-  const hook = new T.Group(); hook.position.set(-6.5, 0, 0); arm.add(hook); hook.add(at(cyl(.03, .03, 4, M(0x2b2350), 4), 0, -2, 0)); hook.add(at(new T.Mesh(new T.BoxGeometry(1.2, .5, .6), M(0xff9fd2)), 0, -4.2, 0));
-  movers.push(tt => { arm.rotation.y = Math.sin(tt*.2)*.8; });
-  // the big sign
-  const sg = new T.Group(); sg.position.set(0, 0, 51); sg.rotation.y = Math.PI; park.add(sg); // faces the gate you come through
-  for(const sx of [-1.6, 1.6]) sg.add(at(cyl(.1, .1, 3.2, M(0xffffff), 6), sx, 1.6, 0));
-  const bt = tex(512, 192, (c, w, h) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); c.strokeStyle = '#b07cff'; c.lineWidth = 14; c.strokeRect(7, 7, w - 14, h - 14);
-    c.fillStyle = '#2b2350'; c.font = 'bold 56px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Здесь будет', w/2, 58); c.fillText('замок Лизы 🏰', w/2, 128); });
-  sg.add(at(new T.Mesh(new T.PlaneGeometry(4, 1.5), new T.MeshBasicMaterial({map:bt})), 0, 3, .02));
-  const bk = new T.Mesh(new T.PlaneGeometry(4, 1.5), M(0xffffff)); bk.position.set(0, 3, -.02); bk.rotation.y = Math.PI; sg.add(bk);
+/* ---- Liza's flat, copied from the video: a dollhouse with no roof where the castle site was (entrance faces the park) ---- */
+const CASTLE_SITE = {x0:-25, x1:15, z0:48.5, z1:83};
+const APT = {walls:[], bouncy:[]}; /* walls: the castle outside; the flat's own walls belong to its zone */
+ZONES.flat = {x:0, z:420, hx:18.4, hz:11.3, walls:[]};
+(function lizaFlat(){
+  const S0 = CASTLE_SITE, w = S0.x1 - S0.x0, d = S0.z1 - S0.z0 + 3;
+  const pl = new T.Mesh(new T.BoxGeometry(w, 1.3, d), M(0x8fd468)); pl.position.set((S0.x0 + S0.x1)/2, -.67, (S0.z0 + S0.z1)/2 - 1); park.add(pl);
+  const FG = new T.Group(); park.add(FG); FG.visible = false; movers.push(() => { const on = mode === 'park' && player.zone === 'flat'; if(FG.visible !== on) FG.visible = on; }); /* the flat lives in its own place, reached through the castle gate */
+  /* plan in real metres: x 0..14 (east), z 0..10 (away from the park); scaled up 1.6x for dinos */
+  const S = 2.75, SY = 1.9, X0 = ZONES.flat.x - 13.2*2.75/2, Z0 = ZONES.flat.z - 4*2.75, WH = 2.15, TH = .12; /* twice as big as before; a bit less in height so the camera still sees in */
+  let FZ = 0; const G = (x, z) => [X0 + (13.2 - x)*S, Z0 + (FZ ? 7.93 - z : z)*S]; /* FZ: the two children's rooms swapped (mirrored across their shared wall) */ /* as you walk in through the front door, the bedrooms are on the left, the living room on the right — just like the sketch */
+  ZONES.flat.door = G(8.15, 0);
+  { /* cosy lamps: two warm lights, glowing lamp shades in every room, and twinkling fairy lights in Liza's room */
+    const L1 = new T.PointLight(0xffc98a, 0, 34, 1.3), L2 = new T.PointLight(0xffb8d8, 0, 30, 1.3); park.add(L1); park.add(L2);
+    const lamps = [];
+    const lamp = (x, z, col) => { const [a, b] = G(x, z); const sh = new T.Mesh(SPH(12), MB(col)); sh.scale.set(.9, .55, .9); sh.position.set(a, 4.9, b); FG.add(sh); FG.add(at(cyl(.03, .03, 1.2, M(0x333333), 4), a, 5.6, b)); lamps.push(sh); };
+    lamp(11.5, 4.0, 0xffe2a8); lamp(11.5, 1.6, 0xffe2a8); lamp(8.25, 6.3, 0xffd6ee); lamp(1.9, 2.0, 0xffc4e4); lamp(1.9, 6.0, 0xe9ffc4); lamp(5.3, 3.6, 0xfff0d0); lamp(5.3, 6.8, 0xffffff); lamp(8.2, 2.0, 0xfff0d0);
+    { const [a, b] = G(11.0, 3.0); L1.position.set(a, 5.5, b); } { const [a, b] = G(2.0, 2.0); L2.position.set(a, 5.2, b); }
+    const fl = []; for(let i=0;i<26;i++){ const t = i/25, x = .15 + t*3.5, z = .12; const [a, b] = G(x, FZ ? 7.93 - z : z); const bl = new T.Mesh(SPH(8), new T.MeshBasicMaterial({color:0xffffff})); bl.scale.setScalar(.12); bl.position.set(a, 3.3 - Math.sin(t*Math.PI*6)*.25, b); FG.add(bl); fl.push(bl); }
+    for(let i=0;i<16;i++){ const t = i/15, z = .2 + t*3.6; const [a, b] = G(.12, z); const bl = new T.Mesh(SPH(8), new T.MeshBasicMaterial({color:0xffffff})); bl.scale.setScalar(.12); bl.position.set(a, 3.3 - Math.sin(t*Math.PI*4)*.25, b); FG.add(bl); fl.push(bl); }
+    movers.push(tt => { const k = HOME_FX.dim*(player.zone === 'flat' ? 1 : 0); L1.intensity = k*1.6; L2.intensity = k*1.2*(1 + Math.sin(tt*1.3)*.15);
+      if(!FG.visible) return; fl.forEach((b, i) => b.material.color.setHSL((tt*.12 + i*.07) % 1, .9, .55 + .25*Math.sin(tt*3 + i))); lamps.forEach((l, i) => l.scale.y = .55 + Math.sin(tt*2 + i)*.02); }); }
+  { /* the flat is high up in a tall building: the city far below and other towers all around */
+    const ZX = ZONES.flat.x, ZZ = ZONES.flat.z, DEEP = 60;
+    const facade = (w, h, base, lit) => { const t = tex(128, 256, (c, W, Hh) => { c.fillStyle = base; c.fillRect(0, 0, W, Hh); for(let y=6;y<Hh-6;y+=16) for(let x=6;x<W-6;x+=18){ c.fillStyle = Math.random() < lit ? '#ffe9a8' : '#3d4a66'; c.fillRect(x, y, 11, 10); } }); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(Math.max(1, w/14), Math.max(1, h/28)); return new T.MeshLambertMaterial({map:t}); };
+    { const m = new T.Mesh(new T.BoxGeometry(37.2, DEEP, 22.6), facade(37, DEEP, '#e8e2d8', .3)); m.position.set(ZX, -DEEP/2 - .02, ZZ); FG.add(m); } // our own building under the flat
+    { const g = new T.Mesh(new T.PlaneGeometry(700, 700), M(0x7fbf6a)); g.rotation.x = -Math.PI/2; g.position.set(ZX, -DEEP, ZZ); FG.add(g); }
+    for(const [dx, w] of [[0, 14], [-90, 10], [90, 10]]){ const r = new T.Mesh(new T.PlaneGeometry(w, 700), M(0x4a4d55)); r.rotation.x = -Math.PI/2; r.position.set(ZX + dx - 40, -DEEP + .05, ZZ); FG.add(r); const r2 = new T.Mesh(new T.PlaneGeometry(700, w), M(0x4a4d55)); r2.rotation.x = -Math.PI/2; r2.position.set(ZX, -DEEP + .05, ZZ + dx + 45); FG.add(r2); }
+    const cols = ['#f2d7c2', '#d9e3ef', '#f5e9c9', '#e7d0e6', '#cfe5d6', '#f0f0f0', '#e9c9b5'];
+    let sd = 99; const rr = () => (sd = sd*16807 % 2147483647)/2147483647;
+    for(let i=0;i<46;i++){ const a = rr()*Math.PI*2, d = 55 + rr()*120, w = 12 + rr()*16, dd = 12 + rr()*16, h = DEEP - 20 + rr()*60;
+      const x = ZX + Math.cos(a)*d, z = ZZ + Math.sin(a)*d; if(Math.abs(x - ZX - 40) < 14 || Math.abs(z - ZZ - 45) < 14) continue;
+      const m = new T.Mesh(new T.BoxGeometry(w, h, dd), facade(w, h, cols[i % cols.length], .35)); m.position.set(x, -DEEP + h/2, z); FG.add(m);
+      const rf = new T.Mesh(new T.BoxGeometry(w + .6, 1, dd + .6), M(0x8a8f99)); rf.position.set(x, -DEEP + h + .5, z); FG.add(rf); }
+    for(let i=0;i<40;i++){ const x = ZX - 120 + rr()*240, z = ZZ - 120 + rr()*240; if(Math.hypot(x - ZX, z - ZZ) < 30) continue; const t = new T.Mesh(SPH(8), M(0x4caf50)); t.scale.set(3, 3.5, 3); t.position.set(x, -DEEP + 3, z); FG.add(t); }
+  }
+  const add = m => { m.castShadow = m.receiveShadow = true; FG.add(m); return m; };
+  let SHR = 1; /* furniture is shrunk around its middle so there's more room to run about */
+  const box = (x0, z0, x1, z1, y0, y1, col, mat) => { let [a, b] = G(Math.max(x0, x1), Math.min(z0, z1)), [c, e] = G(Math.min(x0, x1), Math.max(z0, z1)); if(e < b) [b, e] = [e, b]; if(SHR < 1){ const mx = (a + c)/2, mz = (b + e)/2; a = mx + (a - mx)*SHR; c = mx + (c - mx)*SHR; b = mz + (b - mz)*SHR; e = mz + (e - mz)*SHR; }
+    const m = new T.Mesh(new T.BoxGeometry(c - a, (y1 - y0)*SY, e - b), mat || M(col)); m.position.set((a + c)/2, (y0 + y1)/2*SY, (b + e)/2); return add(m); };
+  const solid = (x0, z0, x1, z1, h) => { const [a, b] = G(Math.max(x0, x1), Math.min(z0, z1)), [c, e] = G(Math.min(x0, x1), Math.max(z0, z1)); ZONES.flat.walls.push({x:(a + c)/2, z:(b + e)/2, hx:(c - a)/2, hz:(e - b)/2, h:(h || WH)*SY}); };
+  const bouncy = (x0, z0, x1, z1, top) => { let [a, b] = G(Math.max(x0, x1), Math.min(z0, z1)), [c, e] = G(Math.min(x0, x1), Math.max(z0, z1)); if(e < b) [b, e] = [e, b]; APT.bouncy.push({x:(a + c)/2, z:(b + e)/2, hx:(c - a)/2*.9, hz:(e - b)/2*.9, top:top*SY}); }; /* beds and the sofa: jump on them like trampolines */
+  const cylR = (x, z, r, y0, y1, col, seg, mat) => { const [a, b] = G(x, z), m = cyl(r*S*SHR, r*S*SHR, (y1 - y0)*SY, mat || M(col), seg || 20); m.position.set(a, (y0 + y1)/2*SY, b); return add(m); };
+  const WALL = M(0xe6d8c4), OUT = M(0xf3ece0);
+  /* wall colours from the video, room by room (each side of a wall takes the colour of the room it faces) */
+  const ROOMC = [[9.75, 0, 13.2, 2.2, 0x5b6068], [0, 0, 3.83, 3.93, 0xe6d6c4], [0, 3.93, 3.83, 8, 0xe2eabf], [4.45, 0, 6.83, 1.85, 0x9a9da2], [3.83, 1.85, 6.83, 5.49, 0xd6c5ad],
+    [3.83, 5.49, 6.71, 8, 0xf1f1ef], [6.83, 0, 9.75, 4.15, 0xd6c5ad], [6.71, 4.15, 9.75, 8, 0xd9d1c6], [9.75, 0, 13.2, 8, 0xc8c6c2]];
+  const colAt = (x, z) => { if(x < 0 || z < 0 || x > 13.2 || z > 8) return OUT; for(const r of ROOMC) if(x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3]) return M(r[4]); return WALL; };
+  const wall = (x0, z0, x1, z1, gaps, mat) => { const vert = x0 === x1, a0 = vert ? z0 : x0, a1 = vert ? z1 : x1; let s = a0;
+    for(const [g0, g1] of [...(gaps || []), [a1, a1]]){ if(g0 > s + .01){ const m = (s + g0)/2;
+      if(vert){ box(x0 - TH/2, s, x0, g0, 0, WH, 0, colAt(x0 - .3, m)); box(x0, s, x0 + TH/2, g0, 0, WH, 0, colAt(x0 + .3, m)); solid(x0 - TH/2, s, x0 + TH/2, g0); }
+      else { box(s, z0 - TH/2, g0, z0, 0, WH, 0, colAt(m, z0 - .3)); box(s, z0, g0, z0 + TH/2, 0, WH, 0, colAt(m, z0 + .3)); solid(s, z0 - TH/2, g0, z0 + TH/2); } } s = g1; } };
+  const floor = (x0, z0, x1, z1, col, y) => { const [a, b] = G(Math.max(x0, x1), z0), [c, e] = G(Math.min(x0, x1), z1), m = new T.Mesh(new T.PlaneGeometry(c - a, e - b), M(col)); m.rotation.x = -Math.PI/2; m.position.set((a + c)/2, y || .03, (b + e)/2); m.receiveShadow = true; FG.add(m); };
+  const picture = (x, z, y, wdt, hgt, ry, draw) => { const [a, b] = G(x, z), m = new T.Mesh(new T.PlaneGeometry(wdt*S, hgt*SY), new T.MeshBasicMaterial({map:tex(128, Math.round(128*hgt/wdt), draw)})); m.position.set(a, y*SY, b); m.rotation.y = ry; FG.add(m); return m; };
+  const emo = (e, bg) => (c, w, h) => { c.fillStyle = bg; c.fillRect(0, 0, w, h); c.font = Math.round(h*.7) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(e, w/2, h*.55); };
+  /* drawn from Dmitry's sketch: the entrance (arrow) faces the park; plan in metres x 0..13.2 (left to right), z 0..8 (from the door wall back) */
+  floor(0, 0, 13.2, 8, 0xd4cabb); floor(9.75, 0, 13.2, 2.2, 0xc4c1bb, .035); floor(6.83, 0, 9.75, 4.15, 0xc9c5be, .035); floor(4.45, 0, 6.83, 1.85, 0xb3b5b8, .035); floor(3.83, 5.49, 6.71, 8, 0xe6e6e4, .035);
+  /* outer walls; the front door in the wall facing the park */
+  wall(0, 0, 0, 8, null, OUT); wall(13.2, 0, 13.2, 8, null, OUT); wall(0, 0, 13.2, 0, [[7.6, 8.7]], OUT); wall(0, 8, 13.2, 8, null, OUT);
+  /* inner walls */
+  wall(0, 3.93, 3.83, 3.93);                          // second room | Liza's room
+  wall(3.83, 1.85, 3.83, 8, [[2.2, 3.85], [4.0, 5.4]]); wall(4.45, 0, 4.45, 1.85); // Liza's wardrobe is set into the wall, the WC is a little smaller for it // the two rooms | WC, corridor, bathroom
+  wall(3.83, 1.85, 6.83, 1.85, [[4.6, 6.7]]);       // WC | corridor
+  wall(6.83, 0, 6.83, 1.85);                          // WC | hall
+  wall(3.83, 5.49, 6.71, 5.49, [[4.4, 6.6]]);         // corridor | bathroom
+  wall(6.71, 5.49, 6.71, 8);                          // bathroom | bedroom
+  wall(6.83, 4.15, 9.75, 4.15);                       // hall | bedroom
+  wall(9.75, 0, 9.75, 2.0);                           // hall | kitchen (behind the mirrored wardrobe)
+  /* windows with roller blinds */
+  const glass = MB(0xbfe6ff), frameM = M(0xffffff), blind = M(0xe9cfa8);
+  const win = (x0, z0, x1, z1) => { const inS = x0 > 7 ? -1 : 1;
+    box(x0 - .09, z0, x0 + .09, z1, .85, 1.95, 0, glass); box(x0 - .1, z0 - .05, x0 + .1, z1 + .05, .8, .86, 0, frameM); box(x0 - .1, z0 - .05, x0 + .1, z1 + .05, 1.94, 2.0, 0, frameM); box(x0 - .1, (z0 + z1)/2 - .03, x0 + .1, (z0 + z1)/2 + .03, .85, 1.95, 0, frameM); box(x0 + inS*.13, z0 + .02, x0 + inS*.18, z1 - .02, 1.6, 1.93, 0, blind); };
+  win(0, 1.2, 0, 3.0); win(0, 4.6, 0, 6.6); win(13.2, 1.4, 13.2, 3.3); win(13.2, 4.8, 13.2, 6.8);
+  const white = M(0xffffff), darkC = M(0x3d424b);
+  /* -- hall: mirrored wardrobe, a white wardrobe along the bedroom wall, shoe rack, doormat -- */
+  { const mir = new T.MeshPhongMaterial({color:0xcad6df, specular:0xffffff, shininess:140}); box(9.3, .05, 9.72, 2.0, 0, 2.05, 0, mir); solid(9.3, 0, 9.75, 2.0); for(const z of [.05, .7, 1.35, 2.0]) box(9.28, z - .02, 9.3, z + .02, 0, 2.05, 0x1e1e22); }
+  for(let i=0;i<9;i++) for(let j=0;j<3;j++) box(9.77 + .005, .05 + j*.5 + (i%2)*.25, 9.8, .05 + j*.5 + (i%2)*.25 + .46, .02 + i*.235, .23 + i*.235, 0, M(0xeeeae3)); // white brick accent on the kitchen side
+  box(6.9, 3.4, 9.7, 4.1, 0, 2.05, 0xfafafa); solid(6.83, 3.38, 9.75, 4.15); for(const x of [7.6, 8.3, 9.0]) box(x - .01, 3.38, x + .01, 3.4, 0, 2.05, 0xdadada);
+  SHR = .8; box(6.9, .1, 7.35, .5, 0, .5, 0x1e1e22); box(7.6, .1, 8.7, .55, 0, .02, 0x8a6a4a);
+  /* -- guest WC: toilet and a small sink on the outer wall, grey mosaic -- */
+  { const [a, b] = G(6.2, .4); const t = new T.Mesh(SPH(14), M(0xffffff)); t.scale.set(.2*S, .2*SY, .28*S); t.position.set(a, .38*SY, b); add(t); box(6.0, .05, 6.4, .2, 0, 1.0, 0xffffff); }
+  box(4.6, .05, 5.15, .45, .75, .85, 0xffffff); box(4.6, .05, 5.15, .45, .35, .75, 0xeeeeee);
+  SHR = 1; box(3.86, .1, 4.38, 1.77, 0, WH - .04, 0xb08a5e); for(const z of [.65, 1.25]) box(3.83, z - .05, 3.85, z + .05, .9, 1.2, 0x6b4e30); box(3.83, .95, 3.85, .97, 0, WH, 0x8d6c48); solid(3.83, 0, 4.45, 1.85); // Liza's wooden wardrobe, flush with her wall
+  /* -- corridor: the tall white built-in wardrobe -- */
+  box(6.4, 3.31, 6.8, 5.49, 0, 2.1, 0xfafafa); solid(6.4, 3.31, 6.83, 5.49); for(const z of [4.0, 4.75]) box(6.38, z - .01, 6.4, z + .01, 0, 2.1, 0xdadada);
+  SHR = .8; /* -- bathroom: corner bath, toilet, sink with a mirror, towel rail -- */
+  { const [a, b] = G(3.83, 8), bath = new T.Mesh(new T.CylinderGeometry(1.5*S, 1.5*S, .55*SY, 24, 1, false, Math.PI, Math.PI/2), M(0xffffff)); bath.position.set(a, .275*SY, b); add(bath); const wat = new T.Mesh(new T.CircleGeometry(1.35*S, 24, Math.PI/2, Math.PI/2), MB(0xbfe9ff)); wat.rotation.x = -Math.PI/2; wat.position.set(a, .5*SY, b); FG.add(wat); }
+  { const [a, b] = G(6.35, 6.3); const t = new T.Mesh(SPH(14), M(0xffffff)); t.scale.set(.28*S, .2*SY, .2*S); t.position.set(a, .38*SY, b); add(t); box(6.55, 6.1, 6.68, 6.5, .4, .9, 0xffffff); }
+  box(5.7, 7.5, 6.4, 7.95, .4, .85, 0xf4f4f4); box(5.75, 7.95, 6.35, 7.97, 1.1, 1.75, 0, new T.MeshPhongMaterial({color:0xd5e3ec, shininess:140}));
+  box(3.86, 5.7, 3.91, 6.3, .9, 1.6, 0xc0c0c0); box(3.91, 5.75, 3.99, 6.25, 1.1, 1.5, 0xf0e6ff);
+  FZ = 1; /* -- Liza's room (now next to the front-door wall): desk under the window, bed along the outer wall -- */
+  { const duvet = new T.MeshToonMaterial({gradientMap:GRAD, map:tex(128, 128, (c, w, h) => { c.fillStyle = '#ffb3d1'; c.fillRect(0, 0, w, h); c.fillStyle = '#c2337a'; for(let i=0;i<40;i++){ c.save(); c.translate(Math.random()*w, Math.random()*h); c.rotate(Math.random()*6); c.fillRect(-5, -1.5, 10, 3); c.restore(); } })});
+    const sh = SHR; SHR = 1; box(.25, 6.85, 2.3, 7.95, 0, .35, 0xd2b48c); box(.3, 6.9, 2.25, 7.9, .35, .58, 0, duvet); box(.35, 7.0, .85, 7.8, .58, .72, 0xffffff); box(.13, 6.82, .25, 7.97, 0, .8, 0xd2b48c); SHR = sh; bouncy(.25, 6.85, 2.3, 7.95, .58); } // a bigger bed
+  box(.1, 4.2, .7, 6.8, .72, .77, 0xe9d8bf); box(.15, 4.25, .65, 4.65, 0, .72, 0xffffff); box(.15, 6.35, .65, 6.75, 0, .72, 0xffffff);
+  box(1.0, 5.3, 1.4, 5.7, .42, .48, 0xffffff); box(1.37, 5.3, 1.43, 5.7, .48, 1.0, 0xffffff); cylR(1.2, 5.5, .03, 0, .42, 0xcfcfcf, 6);
+  { const [a, b] = G(1.25, 4.5); const bb = new T.Mesh(SPH(14), M(0x5a5d63)); bb.scale.set(.5*S, .35*SY, .5*S); bb.position.set(a, .3*SY, b); add(bb); }
+  { const [a, b] = G(1.9, 5.7); const rug = new T.Mesh(new T.CircleGeometry(1.0*S, 32), M(0xd8d8d2)); rug.rotation.x = -Math.PI/2; rug.position.set(a, .045, b); rug.receiveShadow = true; FG.add(rug); }
+  picture(3.79, 6.6, 1.45, 1.0, .58, Math.PI/2, (c, w, h) => { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#ff6ec7'); g.addColorStop(.5, '#7cf2ff'); g.addColorStop(1, '#ffd23f'); c.fillStyle = '#111'; c.fillRect(0, 0, w, h); c.fillStyle = g; c.fillRect(4, 4, w - 8, h - 8); c.font = '38px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🦄', w/2, h/2); });
+  box(2.35, 7.5, 2.95, 7.95, 0, 1.0, 0xffffff); [[0xff9fd2, 7.55, .1], [0x7cd992, 7.55, .55]].forEach(([c, z, y]) => box(2.4, z, 2.9, z + .35, y, y + .38, c)); // cube shelf next to the climbing bars
+  for(let i=0;i<8;i++) box(3.0, 7.6, 3.75, 7.68, .15 + i*.24, .21 + i*.24, [0xff5e5e, 0xff9a40, 0xffd23f, 0x7cd992, 0x5aa9f0, 0xb07cff, 0xff9fd2, 0xff5e5e][i]); box(2.95, 7.55, 3.03, 7.94, 0, 2.0, 0xffffff); box(3.72, 7.55, 3.8, 7.94, 0, 2.0, 0xffffff); // rainbow climbing bars standing out from the wall
+  box(1.75, 4.1, 2.2, 4.5, 0, .55, 0xffffff); box(1.73, 4.08, 2.22, 4.52, .55, .58, 0xf4f4f4); // white bedside cabinet by the pouf
+  box(.05, 4.4, .25, 6.6, 1.95, 2.0, 0xe9d8bf); [[0xffffff, 4.6], [0xff9fd2, 5.3], [0xffd23f, 6.1]].forEach(([c, z]) => box(.08, z, .22, z + .3, 2.0, 2.12, c));
+  /* -- second room: green walls, desks under the window, bed along the door wall, white wardrobe with green handles -- */
+  SHR = 1;
+  SHR = .8; box(.1, 1.6, 1.45, 3.7, 0, .4, 0xffffff); box(.15, 1.65, 1.4, 3.65, .4, .55, 0xf3d9e6); box(.2, 3.1, 1.35, 3.6, .55, .7, 0xffffff); bouncy(.1, 1.6, 1.45, 3.7, .55); // the bed now under the window
+  box(1.0, .1, 3.1, .9, .72, .77, 0xffffff); box(1.05, .15, 1.4, .85, 0, .72, 0xffffff); box(2.7, .15, 3.05, .85, 0, .72, 0x7cd992); box(1.9, .15, 2.2, .85, 0, .72, 0xffffff); // and the desks where the bed was
+  for(const x of [1.5, 2.6]){ box(x - .2, 1.1, x + .2, 1.5, .42, .48, 0xffffff); cylR(x, 1.3, .03, 0, .42, 0xcfcfcf, 6); }
+  box(3.3, .1, 3.78, 1.6, 0, 2.0, 0xffffff); for(const z of [.5, .9, 1.3]) box(3.26, z, 3.3, z + .2, .9, 1.0, 0x5fd35f);
+  box(2.2, 2.8, 2.7, 3.6, .9, .93, 0xcfcfcf); for(const z of [2.85, 3.55]) box(2.2, z, 2.7, z + .03, 0, .9, 0xcfcfcf);
+  FZ = 0;
+  /* -- bedroom: big bed against the back wall, behind the glass wall to the living room -- */
+  box(7.0, 4.9, 9.5, 7.85, 0, .35, 0x1f9a9a); box(7.05, 4.95, 9.45, 7.8, .35, .55, 0xffffff); box(7.04, 4.94, 9.46, 5.6, .5, .57, 0xc9b4e6); box(7.0, 7.82, 9.5, 7.97, 0, 1.0, 0x1f9a9a); bouncy(7.0, 4.9, 9.5, 7.8, .55);
+  box(7.25, 7.25, 8.15, 7.7, .55, .7, 0xffffff); box(8.35, 7.25, 9.25, 7.7, .55, .7, 0xffffff);
+  box(6.78, 7.4, 6.98, 7.9, 0, .5, 0xd8c3a5); box(9.52, 7.4, 9.72, 7.9, 0, .5, 0xd8c3a5);
+  picture(8.25, 7.95, 1.55, .6, .75, Math.PI, emo('🦜', '#f3efe6'));
+  box(6.74, 5.4, 6.9, 6.6, 1.75, 1.95, 0xffffff); // air conditioner
+  SHR = 1; { const gm = new T.MeshBasicMaterial({color:0xcfe7f5, transparent:true, opacity:.22, depthWrite:false, side:T.DoubleSide}), blk = M(0x1e1e22);
+    for(const [z0, z1] of [[5.9, 8]]){ box(9.73, z0, 9.77, z1, 0, WH, 0, gm).castShadow = false; solid(9.7, z0, 9.8, z1); }
+    for(let z = 5.9; z <= 8.01; z += .7) box(9.71, z - .025, 9.79, z + .025, 0, WH, 0, blk); box(9.71, 5.9, 9.79, 8, WH - .05, WH, 0, blk); box(9.71, 5.9, 9.79, 8, 0, .05, 0, blk); }
+  SHR = .8; /* -- living room and kitchen: kitchen along the door wall, round table, sofa facing the TV -- */
+  box(9.85, .05, 12.4, .65, 0, .85, 0, darkC); box(9.85, .65, 10.45, 2.0, 0, .85, 0, darkC); box(9.8, 0, 12.45, .7, .85, .9, 0, white); box(9.8, .65, 10.5, 2.05, .85, .9, 0, white);
+  box(9.85, .05, 12.4, .38, 1.4, 2.0, 0, white); box(10.8, .7, 11.4, .74, .15, .7, 0x23262c); box(11.2, .3, 11.8, .65, .9, .95, 0x111111);
+  box(11.15, .05, 11.85, .55, 1.2, 1.4, 0xb9bcc0); box(11.35, .05, 11.65, .3, 1.4, 2.0, 0xb9bcc0);
+  box(12.5, .1, 13.1, .75, 0, 2.0, 0, white);
+  cylR(11.94, 2.65, .6, .72, .76, 0xffffff, 28); cylR(11.94, 2.65, .06, 0, .72, 0xbfc3c8, 8); cylR(11.94, 2.65, .3, 0, .03, 0xbfc3c8, 16);
+  for(const [cx, cz] of [[11.15, 2.65], [12.73, 2.65], [11.94, 1.85], [11.94, 3.45]]){ box(cx - .22, cz - .22, cx + .22, cz + .22, .42, .48, 0x8a8d93); const dx = Math.sign(cx - 11.94), dz = Math.sign(cz - 2.65); box(cx - .22 + (dx > 0 ? .4 : 0), cz - .22 + (dz > 0 ? .4 : 0), cx + .22 - (dx < 0 ? .4 : 0), cz + .22 - (dz < 0 ? .4 : 0), .45, .9, 0x8a8d93); cylR(cx, cz, .03, 0, .42, 0xc0c0c0, 6); }
+  const sofaC = M(0x3b3a45);
+  box(10.5, 3.9, 13.0, 4.7, 0, .45, 0, sofaC); box(10.5, 3.7, 13.0, 3.95, 0, .9, 0, sofaC); box(10.35, 3.7, 10.55, 4.7, 0, .65, 0, sofaC); box(12.95, 3.7, 13.15, 4.7, 0, .65, 0, sofaC);
+  box(10.65, 4.0, 11.7, 4.55, .45, .55, 0x4a4958); box(11.8, 4.0, 12.85, 4.55, .45, .55, 0x4a4958); bouncy(10.55, 3.95, 12.95, 4.7, .55);
+  box(10.0, 7.45, 12.4, 7.95, 0, .5, 0xffffff); box(12.4, 7.25, 13.1, 7.95, 0, 1.2, 0xe9e3d8);
+  picture(11.2, 7.93, 1.25, 1.4, .8, Math.PI, (c, w, h) => { c.fillStyle = '#111'; c.fillRect(0, 0, w, h); const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#5aa9f0'); g.addColorStop(1, '#ff9fd2'); c.fillStyle = g; c.fillRect(4, 4, w - 8, h - 8); c.font = '40px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🦖', w/2, h/2); });
+  for(const [z0, z1] of [[1.15, 1.4], [3.3, 3.55], [4.55, 4.8], [6.8, 7.05]]) box(13.0, z0, 13.07, z1, .2, 2.05, 0xb7b2b8);
+  picture(9.77, 3.0, 1.6, .5, .5, -Math.PI/2, emo('🕰️', '#e8e1d7'));
+  SHR = 1; /* the way out: a glowing pink doorway, like the castle gate */
+  { const pm = new T.MeshBasicMaterial({color:0xffc6e4, side:T.DoubleSide}); const g = box(7.62, -.025, 8.68, .025, 0, WH*.92, 0, pm); g.castShadow = false; movers.push(tt => pm.color.setHSL(.92, .9, .86 + Math.sin(tt*3)*.05));
+    box(7.45, -.16, 7.63, .1, 0, WH*.96, 0xff7eb6); box(8.67, -.16, 8.85, .1, 0, WH*.96, 0xff7eb6); box(7.45, -.16, 8.85, .1, WH*.92, WH*.98, 0xff7eb6); }
+  SHR = 1; /* the name plate by the front door */
+  { const [a, b] = G(9.4, -.08); const pt = tex(256, 96, (c, w, h) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); c.strokeStyle = '#ff7eb6'; c.lineWidth = 8; c.strokeRect(4, 4, w - 8, h - 8); c.fillStyle = '#2b2350'; c.font = 'bold 40px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Квартира Лизы', w/2, h/2); });
+    const m = new T.Mesh(new T.PlaneGeometry(1.4*S, .52*SY), new T.MeshBasicMaterial({map:pt})); m.position.set(a, 1.55*SY, b); m.rotation.y = Math.PI; FG.add(m); }
+})();
+/* ---- Liza's fairy-tale castle by the rides: walk in through the gate and you're in the flat ---- */
+const CASTLE = {x:0, z:66, hw:14, hd:10, gate:2.6};
+(function lizaCastle(){
+  const C = CASTLE, z0 = C.z - C.hd, z1 = C.z + C.hd, x0 = C.x - C.hw, x1 = C.x + C.hw, H = 6.5;
+  const wallM = M(0xfff3f8), pinkM = M(0xffb6d5), trimM = M(0xff8fc4), blueM = M(0x6aa8ff), blue2 = M(0x8fd0ff), gold = M(0xffd23f, {emissive:new T.Color(0x553300)}), winM = M(0x4b3a8f), stone = M(0xe9dfe6);
+  const put = (m, x, y, z, cast) => { m.position.set(x, y, z); if(cast !== false) m.castShadow = true; m.userData.merge = 1; park.add(m); return m; };
+  const flag = (x, y, z, col) => { put(cyl(.05, .05, 1.8, M(0xffffff), 6), x, y + .9, z, false); const f = new T.Mesh(new T.PlaneGeometry(1.3, .75), M(col, {side:T.DoubleSide})); f.position.set(x + .65, y + 1.4, z); park.add(f); C.flags.push(f); };
+  C.flags = [];
+  const tower = (x, z, r, h, roofM, roofH, col) => { // a round tower with windows, a ring of battlements, a pointy roof, a gold tip and a flag
+    put(cyl(r, r*1.08, h, col || wallM, 20), x, h/2, z); put(cyl(r*1.18, r*1.18, .6, trimM, 20), x, h + .3, z);
+    for(let k=0;k<10;k++){ const a = k/10*Math.PI*2; put(new T.Mesh(new T.BoxGeometry(.5, .6, .5), trimM), x + Math.cos(a)*r*1.1, h + .9, z + Math.sin(a)*r*1.1, false); }
+    put(cone(r*1.25, roofH, roofM, 20), x, h + .6 + roofH/2, z); put(new T.Mesh(SPH(8), gold), x, h + .6 + roofH + .15, z, false).scale.setScalar(.28);
+    flag(x, h + .6 + roofH + .3, z, [0xff5e5e, 0xffd23f, 0xb07cff, 0xff7eb6][Math.abs(Math.round(x + z)) % 4]);
+    for(let k=0;k<3;k++){ const a = k/3*Math.PI*2 + Math.PI*.15, w = new T.Mesh(new T.PlaneGeometry(.55, 1.0), winM); w.position.set(x + Math.sin(a)*(r + .02), h*.55 + (k%2)*h*.2, z + Math.cos(a)*(r + .02)); w.rotation.y = a; park.add(w); } };
+  const wallSeg = (ax, az, bx, bz) => { const w = Math.abs(bx - ax) || 1.4, d = Math.abs(bz - az) || 1.4; put(new T.Mesh(new T.BoxGeometry(w, H, d), stone), (ax + bx)/2, H/2, (az + bz)/2);
+    APT.walls.push({x:(ax + bx)/2, z:(az + bz)/2, hx:w/2, hz:d/2, h:H});
+    const n = Math.floor(Math.max(w, d)/1.5); for(let i=0;i<n;i++){ const t = (i + .5)/n; put(new T.Mesh(new T.BoxGeometry(w > d ? .9 : 1.5, .9, w > d ? 1.5 : .9), pinkM), ax + (bx - ax)*t || (ax + bx)/2, H + .45, az + (bz - az)*t || (az + bz)/2, false); } };
+  // the outer wall around the courtyard, a gate in the front
+  wallSeg(x0, z0, C.x - C.gate - 1.6, z0); wallSeg(C.x + C.gate + 1.6, z0, x1, z0); wallSeg(x0, z1, x1, z1); wallSeg(x0, z0, x0, z1); wallSeg(x1, z0, x1, z1);
+  for(const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]){ tower(x, z, 2.7, 13, blueM, 6.5); colliders.push({x, z, r:2.9}); }
+  for(const sx of [-1, 1]){ tower(C.x + sx*(C.gate + 1.6), z0, 1.9, 11, M(0xff7eb6), 5); colliders.push({x:C.x + sx*(C.gate + 1.6), z:z0, r:2.0}); }
+  for(const sx of [-1, 1]){ tower(C.x + sx*(C.hw - .2), C.z, 1.6, 10, blue2, 4.5); }
+  // the gate: an arch, a bridge-like step, a glowing doorway
+  put(new T.Mesh(new T.BoxGeometry(C.gate*2 + 1.4, 3.6, 1.6), stone), C.x, H + .2 + 1.8 - 1.8, z0); APT.walls.push({x:C.x, z:z0 + .9, hx:C.gate + 1, hz:.2, h:0});
+  put(new T.Mesh(new T.TorusGeometry(C.gate, .45, 10, 24, Math.PI), trimM), C.x, 4.3, z0 - .3, false);
+  const glow = new T.Mesh(new T.PlaneGeometry(C.gate*2 - .2, 4.3), new T.MeshBasicMaterial({color:0xffe6f4, side:T.DoubleSide})); glow.position.set(C.x, 2.15, z0 + .35); park.add(glow);
+  /* two big doors that swing open as you come close; behind them the doorway glows */
+  const doors = []; { const dm = M(0x9c5b8f), gm = gold;
+    for(const sx of [-1, 1]){ const hinge = new T.Group(); hinge.position.set(C.x + sx*(C.gate - .1), 0, z0 - .05); park.add(hinge);
+      const leaf = new T.Group(); leaf.position.x = -sx*(C.gate - .1)/2; hinge.add(leaf);
+      const w = C.gate - .1; leaf.add(at(new T.Mesh(new T.BoxGeometry(w, 4.3, .25), dm), 0, 2.15, 0));
+      const top = new T.Mesh(new T.CylinderGeometry(w, w, .25, 16, 1, false, sx < 0 ? 0 : Math.PI, Math.PI/2), dm); top.rotation.x = Math.PI/2; top.position.set(sx*w/2, 4.3, 0); leaf.add(top);
+      for(let k=0;k<3;k++) leaf.add(at(new T.Mesh(new T.BoxGeometry(w - .2, .12, .3), gm), 0, .8 + k*1.4, 0));
+      { const kn = at(new T.Mesh(SPH(8), gm), -sx*(w/2 - .35), 2.0, -.2); kn.scale.setScalar(.15); leaf.add(kn); }
+      doors.push({hinge, sx, a:0}); } }
+  movers.push((tt, dt) => { const p = cur && cur.root.position, near = p && !player.zone && Math.hypot(p.x - C.x, p.z - z0) < 7; doors.forEach(d => { d.a += ((near ? 1.35 : 0) - d.a)*Math.min(1, (dt || .016)*4); d.hinge.rotation.y = d.sx*d.a; }); });
+  const glow2 = new T.Mesh(new T.CircleGeometry(C.gate - .1, 24, 0, Math.PI), glow.material); glow2.position.set(C.x, 4.3, z0 + .35); park.add(glow2);
+  { const st = new T.Mesh(new T.BoxGeometry(C.gate*2 + 2, .3, 3), M(0xd8c8e8)); st.position.set(C.x, .15, z0 - 1.6); st.receiveShadow = true; park.add(st); }
+  // the palace inside: a tall keep with spires, like in the fairy tales
+  const KZ = C.z + 2.5;
+  put(new T.Mesh(new T.BoxGeometry(16, 11, 9), wallM), C.x, 5.5, KZ); put(new T.Mesh(new T.BoxGeometry(16.6, .7, 9.6), trimM), C.x, 11.35, KZ, false);
+  for(let i=0;i<9;i++) put(new T.Mesh(new T.BoxGeometry(.8, .8, .8), pinkM), C.x - 7.6 + i*1.9, 12.1, KZ - 4.5, false);
+  put(new T.Mesh(new T.BoxGeometry(9, 6, 6), wallM), C.x, 14, KZ + .5); put(new T.Mesh(new T.ConeGeometry(6.4, 3.6, 4), M(0x8fb8ff)), C.x, 18.8, KZ + .5).rotation.y = Math.PI/4;
+  tower(C.x, KZ - .5, 2.4, 25, blueM, 9); // the great central spire
+  for(const [dx, dz, h, r] of [[-6.5, -3.5, 17, 1.5], [6.5, -3.5, 17, 1.5], [-6.5, 3.5, 19, 1.7], [6.5, 3.5, 19, 1.7], [-3.6, -4.6, 21, 1.1], [3.6, -4.6, 21, 1.1]]) tower(C.x + dx, KZ + dz, r, h, dz < 0 ? M(0xff7eb6) : blueM, r*3.2);
+  // windows, a rose window, balconies and a big door on the palace front
+  for(let i=0;i<5;i++) for(let j=0;j<2;j++){ const w = new T.Mesh(new T.PlaneGeometry(1.0, 1.8), winM); w.position.set(C.x - 6 + i*3, 4 + j*4, KZ - 4.52); w.rotation.y = Math.PI; park.add(w); const a = new T.Mesh(new T.CircleGeometry(.5, 16, 0, Math.PI), winM); a.position.set(w.position.x, w.position.y + .9, KZ - 4.52); a.rotation.y = Math.PI; park.add(a); }
+  { const rw = new T.Mesh(new T.CircleGeometry(1.4, 24), M(0xff9fd2)); rw.position.set(C.x, 14.5, KZ - 2.52); rw.rotation.y = Math.PI; park.add(rw); const rw2 = new T.Mesh(new T.RingGeometry(1.4, 1.75, 24), gold); rw2.position.set(C.x, 14.5, KZ - 2.53); rw2.rotation.y = Math.PI; park.add(rw2); }
+  put(new T.Mesh(new T.BoxGeometry(3, .3, 1.2), trimM), C.x, 7.6, KZ - 5.1); put(new T.Mesh(new T.BoxGeometry(3, .6, .1), M(0xffffff)), C.x, 8.0, KZ - 5.65, false);
+  APT.walls.push({x:C.x, z:KZ, hx:8, hz:4.5, h:12});
+  // a flower bed and little hedges along the front wall
+  for(let i=0;i<14;i++){ const x = x0 + 2 + i*((x1 - x0 - 4)/13); if(Math.abs(x - C.x) < C.gate + 3) continue; const b = new T.Mesh(SPH(8), M(0x5fbf5a)); b.scale.set(.9, .7, .7); put(b, x, .5, z0 - 1.6, false); const f = new T.Mesh(SPH(6), M([0xff5e5e, 0xffd23f, 0xff9fd2, 0xffffff][i % 4])); f.scale.setScalar(.25); put(f, x + .2, 1.05, z0 - 1.9, false); }
+  { const pt = tex(320, 96, (c, w, h) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); c.strokeStyle = '#ff7eb6'; c.lineWidth = 8; c.strokeRect(4, 4, w - 8, h - 8); c.fillStyle = '#2b2350'; c.font = 'bold 42px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Квартира Лизы 🏠', w/2, h/2); });
+    const m = new T.Mesh(new T.PlaneGeometry(5, 1.5), new T.MeshBasicMaterial({map:pt})); m.position.set(C.x, 6.2, z0 - .85); m.rotation.y = Math.PI; park.add(m); }
+  { const cp = new T.Mesh(new T.PlaneGeometry(3, 7), M(0xff7eb6)); cp.rotation.x = -Math.PI/2; cp.position.set(C.x, .04, z0 - 5.5); cp.receiveShadow = true; park.add(cp); }
+  movers.push(tt => { glow.material.color.setHSL(.9, .9, .9 + Math.sin(tt*3)*.05); C.flags.forEach((f, i) => { f.rotation.y = Math.sin(tt*2.2 + i)*.35; }); });
+})();
+/* ---- viewpoints: stand on the camera spot and the camera flies back to show the whole building ---- */
+const VIEWS = [{x:7, z:44, tgt:V(0, 11, 68), dist:58, h:24, dir:Math.PI, hint:'Замок Лизы 🏰'}, {x:HOUSE.x + Math.sin(HOUSE.rot)*8 + Math.cos(HOUSE.rot)*3.5, z:HOUSE.z + Math.cos(HOUSE.rot)*8 - Math.sin(HOUSE.rot)*3.5, tgt:V(HOUSE.x, 6.5, HOUSE.z), dist:26, h:9, dir:HOUSE.rot, hint:'Домик Лизы 🏠'}];
+(function viewSpots(){
+  for(const v of VIEWS){ const g = new T.Group(); g.position.set(v.x, .05, v.z); park.add(g); v.g = g;
+    const rg = new T.Mesh(new T.RingGeometry(.9, 1.25, 32), MB(0x5aa9f0)); rg.rotation.x = -Math.PI/2; g.add(rg);
+    const dc = new T.Mesh(new T.CircleGeometry(.9, 32), new T.MeshBasicMaterial({color:0xbfe6ff, transparent:true, opacity:.6})); dc.rotation.x = -Math.PI/2; dc.position.y = .01; g.add(dc); v.dc = dc;
+    const s2 = new T.Mesh(new T.CircleGeometry(.5, 24), emojiMat('📷', '#5aa9f0')); s2.position.y = 1.4; g.add(s2); BILLBOARDS.push(s2); v.icon = s2; }
+  movers.push(tt => { VIEWS.forEach((v, i) => { v.dc.material.opacity = .4 + Math.sin(tt*3 + i)*.2; v.icon.position.y = 1.4 + Math.sin(tt*2 + i)*.15; });
+    const p = cur && cur.root.position; let on = null; if(p && mode === 'park' && !player.zone && !player.ride && !DRAGON.fight) on = VIEWS.find(v => Math.hypot(p.x - v.x, p.z - v.z) < 1.1);
+    if(on && VIEW_ON !== on){ VIEW_ON = on; VIEW_T0 = tt; showHint(on.hint); } else if(!on) VIEW_ON = null; VIEW_TT = tt; });
+})();
+let VIEW_ON = null, VIEW_T0 = 0, VIEW_TT = 0;
+
+
+/* ============ the sea dragon on the west beach: dodge its fireballs, throw swords and maces back; together with a friend it's one dragon ============ */
+const DRAGON = {watch:0, x:-112, z:30, homeX:-112, awayX:-178, state:'here', hp:10, max:10, t:0, fight:false, hits:0, atkT:2.5, flash:0, backAt:0,
+  arena:{x0:-83, x1:-83, z0:17, z1:43}, pad:{x:-79.5, z:30}}; /* you run along one line (x0 = x1), the swords and maces lie on it */
+(function seaDragon(){
+  const D = DRAGON, g = new T.Group(); g.position.set(D.x, LOW - .2, D.z); g.rotation.y = Math.PI/2; park.add(g); D.g = g; // faces the beach (+x)
+  const skin = M(0x3fbf7f), belly = M(0xd8f59a), dark = M(0x2a8a5c), horn = M(0xfff1c9), wingM = M(0x9b6cff, {side:T.DoubleSide});
+  const body = new T.Group(); g.add(body);
+  // humps of the long body in the water, behind the neck
+  for(let i=0;i<4;i++){ const h = new T.Mesh(SPH(14), skin); h.scale.set(1.9 - i*.25, 1.5 - i*.2, 2.2 - i*.3); h.position.set(Math.sin(i*1.7)*1.2, .2, -3.2 - i*3.4); body.add(h); const sp = cone(.45, 1.1, horn, 6); sp.position.set(h.position.x, 1.3 - i*.18, h.position.z); body.add(sp); }
+  const tail = cone(.9, 3.2, skin, 10); tail.rotation.x = -Math.PI/2; tail.position.set(0, .2, -17); body.add(tail);
+  // the chest and the neck rising out of the water
+  const chest = new T.Mesh(SPH(16), skin); chest.scale.set(2.4, 2.2, 2.4); chest.position.set(0, .8, 0); body.add(chest);
+  const neck = []; for(let i=0;i<6;i++){ const n = new T.Mesh(SPH(12), i % 2 ? skin : dark); n.scale.setScalar(1.25 - i*.08); body.add(n); neck.push(n); const b2 = new T.Mesh(SPH(10), belly); b2.scale.set(.8 - i*.05, .7, .5); n.add(b2); b2.position.set(0, -.1, .75); }
+  const head = new T.Group(); body.add(head); D.head = head;
+  { const sk = new T.Mesh(SPH(16), skin); sk.scale.set(1.25, 1.05, 1.35); head.add(sk);
+    const sn = new T.Mesh(SPH(14), skin); sn.scale.set(.95, .7, 1.2); sn.position.set(0, -.25, 1.3); head.add(sn);
+    const jaw = new T.Mesh(SPH(12), belly); jaw.scale.set(.8, .35, 1.05); jaw.position.set(0, -.75, 1.15); head.add(jaw); D.jaw = jaw;
+    for(const sx of [-1, 1]){ const e = new T.Mesh(SPH(10), MB(0xffffff)); e.scale.setScalar(.34); e.position.set(sx*.62, .38, .78); head.add(e); const pu = new T.Mesh(SPH(8), MB(0x2b2350)); pu.scale.setScalar(.18); pu.position.set(sx*.68, .4, 1.04); head.add(pu);
+      const hn = cone(.18, 1.1, horn, 8); hn.position.set(sx*.55, 1.15, -.3); hn.rotation.x = -.6; hn.rotation.z = -sx*.3; head.add(hn);
+      const ns = new T.Mesh(SPH(6), MB(0x1d5c3f)); ns.scale.setScalar(.09); ns.position.set(sx*.28, -.05, 2.42); head.add(ns); }
+    for(let i=0;i<4;i++){ const sp = cone(.2, .6, M(0xff9fd2), 6); sp.position.set(0, 1.0 - i*.1, -.4 - i*.45); sp.rotation.x = -.5; head.add(sp); } }
+  // little wings
+  const wings = []; for(const sx of [-1, 1]){ const w = new T.Mesh(new T.ConeGeometry(2.2, 3.2, 3, 1, true), wingM); w.scale.set(1, 1, .12); w.rotation.z = sx*1.1; w.position.set(sx*2.3, 2.2, -.8); body.add(w); wings.push(w); }
+  // a red health bar floating over the dragon
+  const bar = new T.Group(); g.add(bar); bar.position.set(0, 11.5, 0); bar.visible = false; D.bar = bar;
+  bar.add(new T.Mesh(new T.PlaneGeometry(6.2, .7), MB(0x2b2350))); const fill = new T.Mesh(new T.PlaneGeometry(6, .5), MB(0xff5e5e)); fill.position.z = .01; bar.add(fill);
+  { const back = new T.Mesh(new T.PlaneGeometry(6.2, .7), MB(0x2b2350)); back.rotation.y = Math.PI; bar.add(back); }
+  // the start circle on the sand
+  const padG = new T.Group(); padG.position.set(D.pad.x, beachGround(D.pad.x) + .04, D.pad.z); park.add(padG);
+  const padRing = new T.Mesh(new T.RingGeometry(1.4, 1.8, 36), MB(0xff5e5e)); padRing.rotation.x = -Math.PI/2; padG.add(padRing);
+  const padDisc = new T.Mesh(new T.CircleGeometry(1.4, 36), new T.MeshBasicMaterial({color:0xffd23f, transparent:true, opacity:.6})); padDisc.rotation.x = -Math.PI/2; padDisc.position.y = .01; padG.add(padDisc);
+  const sign = new T.Group(); sign.position.set(D.pad.x + 2.4, beachGround(D.pad.x + 2.4), D.pad.z + 2.4); park.add(sign);
+  sign.add(at(cyl(.08, .08, 2.6, M(0xffffff), 6), 0, 1.3, 0)); { const s2 = new T.Mesh(new T.CircleGeometry(.75, 28), emojiMat('🐉', '#ff5e5e')); s2.position.y = 3.0; sign.add(s2); BILLBOARDS.push(s2); }
+  // swords and maces lying on the sand
+  const sword = () => { const w = new T.Group(); const bl = new T.Mesh(new T.BoxGeometry(.16, 1.4, .05), M(0xdfe8f0)); bl.position.y = .9; w.add(bl); const tip = cone(.08, .25, M(0xdfe8f0), 4); tip.position.y = 1.72; w.add(tip);
+    const gd = new T.Mesh(new T.BoxGeometry(.6, .12, .14), M(0xffd23f)); gd.position.y = .2; w.add(gd); w.add(at(cyl(.06, .06, .35, M(0x8a5a33), 6), 0, 0, 0)); w.add(at(new T.Mesh(SPH(8), M(0xff5e5e)), 0, -.2, 0)); w.children[w.children.length - 1].scale.setScalar(.1); return w; };
+  const mace = () => { const w = new T.Group(); w.add(at(cyl(.06, .07, 1.2, M(0x8a5a33), 6), 0, .3, 0)); const hd = new T.Mesh(SPH(10), M(0x9aa3ad)); hd.scale.setScalar(.32); hd.position.y = 1.0; w.add(hd);
+    for(let k=0;k<8;k++){ const sp = cone(.07, .25, M(0xffd23f), 4); const a = k/8*Math.PI*2; sp.position.set(Math.cos(a)*.32, 1.0 + (k%2 ? .15 : -.15), Math.sin(a)*.32); sp.rotation.z = -Math.cos(a)*1.4; sp.rotation.x = Math.sin(a)*1.4; w.add(sp); } return w; };
+  D.weaps = [];
+  const place = w => { w.z = D.arena.z0 + 2 + Math.random()*(D.arena.z1 - D.arena.z0 - 4); w.x = D.arena.x0; w.g.position.set(w.x, beachGround(w.x) + .3, w.z); w.g.visible = true; w.gone = 0; };
+  for(let i=0;i<4;i++){ const w = {g:new T.Group()}; const m = i % 2 ? mace() : sword(); m.rotation.z = 1.2; w.g.add(m); w.m = m; const rg = new T.Mesh(new T.RingGeometry(.55, .75, 24), MB(0xffd23f)); rg.rotation.x = -Math.PI/2; rg.position.y = -.25; w.g.add(rg); park.add(w.g); place(w); D.weaps.push(w); }
+  // fireballs and thrown weapons in flight, warning circles on the sand
+  const flying = [], warns = [];
+  const roar = () => { tone(120, 1.0, 'sawtooth', .13, .5); tone(85, 1.1, 'square', .06, .6, .06); const a = ac(); if(a && AMB.white) nburst(a, a.currentTime, 'lowpass', 500, 1, .12, .9, a.destination, 150); };
+  const mouth = () => D.head.localToWorld(V(0, -.4, 2.3));
+  D.near = p => D.weaps.find(w => !w.gone && Math.hypot(p.x - w.x, p.z - w.z) < 2.2);
+  const launch = (from, w0, mine) => { // a weapon flies in an arc into the dragon's face
+    const m = (w0 ? w0.m : (Math.random() < .5 ? sword() : mace())).clone(); park.add(m); m.position.copy(from);
+    flying.push({m, a:from.clone(), t:0, d:.9, kind:'weap', mine}); tone(520, .25, 'sine', .08, 2.2); };
+  D.throwW = (w, p) => { launch(V(p.x, p.y + 1.6, p.z), w, true); w.gone = 1.6; w.g.visible = false; };
+  D.friendHit = (n, pos) => { if(D.state !== 'here') return; for(let i=0;i<Math.min(n, 3);i++) launch(pos ? pos.clone().add(V(0, 1.6, 0)) : V(-84, 1, D.z), null, false); };
+  const hurt = mine => { if(D.state !== 'here') return; D.hp = Math.max(0, D.hp - 1); D.flash = .35; tone(260, .25, 'triangle', .16, .5); burst(park, mouth(), 30, {star:true, size:.14, speed:6});
+    if(mine) D.hits++;
+    if(D.hp <= 0){ D.state = 'leave'; D.t = 0; roar(); const won = D.fight; endFight(); if(won){ D.watch = performance.now() + 4500; state.wallet = wallet() + 5; save(); updateWallet(); showHint('Победа! Дракон уплывает 🐉 +5 ⭐'); SFX.win(); launchFireworks(false); } }
+    else if(mine) showHint('Попал! 🎯 Осталось ' + D.hp); };
+  const quit = document.createElement('button'); quit.textContent = '🏃 Уйти'; quit.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;display:none;font:700 18px system-ui;padding:10px 18px;border-radius:16px;border:3px solid #2b2350;background:#fff;color:#2b2350';
+  document.body.appendChild(quit); quit.addEventListener('click', e => { e.stopPropagation(); endFight(); showHint('Пока, дракон! 👋'); });
+  const startFight = () => { D.fight = true; if(cur) cur.root.position.x = D.arena.x0; D.atkT = 2.2; quit.style.display = 'block'; D.bar.visible = true; roar(); showHint('Бой с драконом! 🐉 ← → уворачивайся, у меча или булавы жми прыжок!'); };
+  function endFight(){ D.fight = false; quit.style.display = 'none'; warns.forEach(w => park.remove(w.m)); warns.length = 0; }
+  D.end = endFight;
+  movers.push((tt, dt) => {
+    dt = Math.min(dt, .05); D.t += dt; const p = cur && cur.root.position;
+    // swimming away after losing, coming back after a while
+    if(D.state === 'leave'){ const k = Math.min(1, D.t/7); g.rotation.y = Math.PI/2 + Math.min(1, D.t/1.5)*Math.PI; g.position.x = D.homeX + (D.awayX - D.homeX)*Math.max(0, k*k); g.position.y = LOW - .2 - Math.max(0, k - .6)*12; D.bar.visible = false;
+      if(D.t > 7){ D.state = 'away'; D.backAt = performance.now() + 60000; g.visible = false; } }
+    else if(D.state === 'away'){ if(performance.now() > D.backAt){ D.state = 'back'; D.t = 0; D.hp = D.max; g.visible = true; g.rotation.y = Math.PI/2; } }
+    else if(D.state === 'back'){ const k = Math.min(1, D.t/6); g.position.x = D.awayX + (D.homeX - D.awayX)*(1 - (1 - k)*(1 - k)); g.position.y = LOW - .2 - (1 - k)*8; if(k >= 1){ D.state = 'here'; roar(); if(p && Math.abs(p.x) > 60) showHint('Дракон вернулся! 🐉'); } }
+    D.x = g.position.x;
+    // idle: the neck sways, the wings flap, the dragon bobs in the waves
+    const atk = D.atk ? Math.min(1, D.atk.t/.6) : 0, lunge = Math.sin(Math.min(1, atk)*Math.PI);
+    for(let i=0;i<neck.length;i++){ const u = i/(neck.length - 1); neck[i].position.set(Math.sin(tt*1.1 + u*2)*.5*u, 1.6 + u*5.2 - lunge*u*1.2, .4 + u*1.8 + lunge*u*1.6 + Math.sin(tt*.8)*.3*u); }
+    head.position.copy(neck[neck.length - 1].position).add(V(0, .9, .6 + lunge*.8)); head.rotation.x = .15 + lunge*.45 + Math.sin(tt*.9)*.05; head.rotation.y = p && D.fight ? Math.atan2(-(p.z - D.z), 20)*.6 : Math.sin(tt*.5)*.25;
+    D.jaw.position.y = -.75 - lunge*.35; wings.forEach((w, i) => w.rotation.z = (i ? -1 : 1)*(1.1 + Math.sin(tt*3)*.25));
+    body.position.y = Math.sin(tt*1.3)*.25; body.rotation.z = Math.sin(tt*.7)*.04;
+    if(D.flash > 0){ D.flash -= dt; skin.emissive.setRGB(D.flash*2, 0, 0); } else skin.emissive.setRGB(0, 0, 0);
+    if(D.atk){ D.atk.t += dt; if(D.atk.t > 1.2) D.atk = null; }
+    D.bar.visible = D.state === 'here' && (D.fight || D.hp < D.max); fill.scale.x = D.hp/D.max; fill.position.x = -3*(1 - D.hp/D.max); D.bar.lookAt(camera.position);
+    // the start circle
+    padDisc.material.opacity = D.state === 'here' ? .45 + Math.sin(tt*4)*.2 : .15; padRing.material.color.setHex(D.state === 'here' ? 0xff5e5e : 0x9aa3ad);
+    if(p && !D.fight && !player.ride && !player.zone && D.state === 'here' && Math.hypot(p.x - D.pad.x, p.z - D.pad.z) < 1.6 && p.y < 1) startFight();
+    if(p && !D.fight && !player.ride && !player.zone && D.state !== 'here' && Math.hypot(p.x - D.pad.x, p.z - D.pad.z) < 1.6 && !D.toldAway){ D.toldAway = true; showHint('Дракон уплыл… скоро вернётся 🌊'); setTimeout(() => D.toldAway = false, 5000); }
+    if(D.fight && (player.ride || player.zone || mode !== 'park')) endFight();
+    // weapons: bob, glow, come back after a throw
+    for(const w of D.weaps){ if(w.gone > 0){ w.gone -= dt; if(w.gone <= 0) place(w); continue; } w.m.rotation.y = tt*1.5; w.g.position.y = beachGround(w.x) + .35 + Math.sin(tt*3 + w.z)*.1; }
+    // attacks: a red circle where the fireball will land, then the fireball
+    if(D.fight && D.state === 'here' && p){ D.atkT -= dt; if(D.atkT <= 0){ D.atkT = 1.3 + (D.hp/D.max)*1.3 + Math.random()*.6;
+        const tz = Math.max(D.arena.z0 + 1, Math.min(D.arena.z1 - 1, p.z + (Math.random() - .5)*2.5)), tx = p.x;
+        const m = new T.Mesh(new T.RingGeometry(.2, 2.3, 32), new T.MeshBasicMaterial({color:0xff3b3b, transparent:true, opacity:.5, depthWrite:false})); m.rotation.x = -Math.PI/2; m.position.set(tx, beachGround(tx) + .06, tz); park.add(m);
+        warns.push({m, t:0, x:tx, z:tz, fired:false}); } }
+    for(let i=warns.length-1;i>=0;i--){ const w = warns[i]; w.t += dt; w.m.material.opacity = .25 + .35*Math.abs(Math.sin(w.t*10)); w.m.scale.setScalar(.6 + Math.min(1, w.t/.9)*.4);
+      if(!w.fired && w.t > .7){ w.fired = true; D.atk = {t:0}; roar(); const fb = new T.Mesh(SPH(12), MB(0xff9a3c)); fb.scale.setScalar(.8); const a = mouth(); fb.position.copy(a); park.add(fb); flying.push({m:fb, a, t:0, d:.65, kind:'fire', tx:w.x, tz:w.z}); }
+      if(w.t > 1.45){ park.remove(w.m); warns.splice(i, 1); } }
+    for(let i=flying.length-1;i>=0;i--){ const f = flying[i]; f.t += dt; const k = Math.min(1, f.t/f.d);
+      if(f.kind === 'fire'){ const b = V(f.tx, beachGround(f.tx) + .3, f.tz); f.m.position.lerpVectors(f.a, b, k); f.m.position.y += Math.sin(k*Math.PI)*3; f.m.scale.setScalar(.8 + Math.sin(tt*30)*.1);
+        if(Math.random() < .6) burst(park, f.m.position.clone(), 1, {color:0xffd23f, size:.12, speed:1, g:0, life:.3});
+        if(k >= 1){ park.remove(f.m); flying.splice(i, 1); burst(park, b, 40, {color:0xff7a2a, size:.16, speed:6, g:6, life:.7}); tone(90, .35, 'sawtooth', .1, .5);
+          if(p && D.fight && Math.hypot(p.x - f.tx, p.z - f.tz) < 2.2 && p.y < beachGround(p.x) + 1.6){ const dz = Math.sign(p.z - f.tz) || 1; player.kz = dz*7; player.kx = 2; player.vy = 6; player.grounded = false; player.hitT = .7; SFX.boing(); showHint('Ой! Уворачивайся ← →'); } } }
+      else { const b = mouth(); f.m.position.lerpVectors(f.a, b, k); f.m.position.y += Math.sin(k*Math.PI)*4; f.m.rotation.x += dt*14;
+        if(k >= 1){ park.remove(f.m); flying.splice(i, 1); hurt(f.mine); } } }
+  });
 })();
 /* ============ beach football (east beach): push the ball into a goal; the number over each goal counts the balls in it ============ */
 const FB = {r:.6, x:75, z:-26, vx:0, vz:0, kick:0, goals:{W:0, E:0}, gAt:0, f:{x0:63, x1:87, z0:-34, z1:-18}, mouth:2.6};
@@ -5953,8 +6264,9 @@ function updatePark(dt){
   let mx = frozen ? 0 : input.x, mz = frozen ? 0 : input.z;
   { const l0 = Math.hypot(mx, mz); if(l0 > 1){ mx /= l0; mz /= l0; } }
   // keyboard: left/right turn the dino on the spot, up walks forward, down steps back - one key at a time is enough
-  const kTurn = frozen ? 0 : ((keys.KeyD||keys.ArrowRight)?1:0) - ((keys.KeyA||keys.ArrowLeft)?1:0), kFwd = frozen ? 0 : ((keys.KeyW||keys.ArrowUp)?1:0) - ((keys.KeyS||keys.ArrowDown)?1:0);
+  let kTurn = frozen ? 0 : ((keys.KeyD||keys.ArrowRight)?1:0) - ((keys.KeyA||keys.ArrowLeft)?1:0), kFwd = frozen ? 0 : ((keys.KeyW||keys.ArrowUp)?1:0) - ((keys.KeyS||keys.ArrowDown)?1:0);
   if(player.zone === 'moon') return moonStep(dt, mx, mz, Math.min(1, Math.hypot(mx, mz) + Math.abs(kFwd)), d, kTurn, kFwd);
+  if(DRAGON.fight){ mx = Math.max(-1, Math.min(1, mx + kTurn)); mz = 0; kTurn = 0; kFwd = 0; camYaw = runYaw = ctrlYaw = -Math.PI/2; camReturning = false; camManualT = 0; } // dragon fight: ← → run along the beach
   if(kTurn) player.ang -= kTurn*2.4*dt;
   if(player.zone === 'home'){ camYaw = runYaw = ctrlYaw = 0; camReturning = false; camManualT = 0; player.moved = false; } // the room camera always looks in from the door
   // joystick is relative to the camera: up = away from the camera
@@ -5993,6 +6305,7 @@ function updatePark(dt){
   d.root.rotation.y = player.ang;
   // collisions
   const pr = .55 + d.k*.35;
+  for(const w of APT.walls) if(p.y < w.h) pushBox(w, p, pr*.55); /* the flat's walls */
   for(const c of colliders){ if(p.y > 3) break; const dx = p.x-c.x, dz = p.z-c.z, l = Math.hypot(dx,dz), m = c.r+pr; if(l < m && l > 1e-4){ p.x = c.x + dx/l*m; p.z = c.z + dz/l*m; } }
   const zone = player.zone ? ZONES[player.zone] : null;
   const inLane = !zone && inLaneAt(p.x, p.z) && (player.inLane || p.z < WATER_Z - .6 || Math.abs(p.x) < 3.1); player.inLane = inLane; RUN_ZONE = inLane && !player.ride;
@@ -6007,6 +6320,7 @@ function updatePark(dt){
     p.x = Math.sign(p.x)*Math.min(Math.abs(p.x), onBeachZ ? BEACH.buoy - .8 : LAND.x - .5);
     if(Math.abs(p.x) > LAND.x - .5) p.z = Math.max(BEACH.z0 + .5, Math.min(BEACH.z1 - .5, p.z));
     p.z = Math.max(LAND.z0 + .6, Math.min(LAND.z1 - .6, p.z));
+    if(DRAGON.fight){ const A = DRAGON.arena; p.x = Math.max(A.x0, Math.min(A.x1, p.x)); p.z = Math.max(A.z0, Math.min(A.z1, p.z)); }
     // the fence round the run: you only get in through the rainbow gate
     if(p.y < 2){ const er = .35 + d.k*.2, P = LAND.pit;
       if(p.z < WATER_Z + er && p.z > LAND.pitEnd - er && Math.abs(p.x) < P + er && !(Math.abs(p.x) < 3.1 && p.z > WATER_Z - 1.5)){
@@ -6042,11 +6356,14 @@ function updatePark(dt){
   { const dk = SKY.deck; if(!inLane && dk.top <= p.y + STEP && Math.hypot(p.x - dk.x, p.z - dk.z) < dk.r) groundY = dk.top; }
   if(!zone && !inLane && RIVER.deckAt){ const by = RIVER.deckAt(p.x, p.z); if(by !== null && by <= p.y + STEP + .5) groundY = Math.max(groundY, by); }
   if(!zone && !inLane && CARS.heightAt && p.z < -30){ const ry = CARS.heightAt(p.x, p.z); if(ry !== null && ry > .02) groundY = Math.max(groundY, ry + .07); } // up and over the race track's hills
+  let bnc = null; if(player.zone === 'flat') for(const b of APT.bouncy) if(Math.abs(p.x - b.x) < b.hx && Math.abs(p.z - b.z) < b.hz && b.top <= p.y + STEP + .6 && b.top > groundY){ groundY = b.top; bnc = b; }
   let stand = null;
   for(const q of PLATS) if(q.top <= p.y + STEP && (q.top > groundY || (q.top === groundY && (!stand || q.cp !== undefined))) && onPlat(q, p.x, p.z, EDGE)){ groundY = q.top; stand = q; }
   park.userData.gate.visible = true; // the rainbow gate always stays in place
+  if(DRAGON.fight && input.jump){ const w = DRAGON.near(p); if(w){ DRAGON.throwW(w, p); input.jump = false; } } // throw the sword or mace you're standing by
   if(!frozen && player.grounded && input.jump){ player.vy = JUMP_V[FX.jump > 0 ? FXN.jump : 0]; player.grounded = false; SFX.jump(); }
   input.jump = false;
+  if(player.grounded && bnc && p.y <= bnc.top + .01){ player.vy = 11; player.grounded = false; SFX.boing(); burst(park, V(p.x, bnc.top + .1, p.z), 8, {size:.1, speed:3}); } // bouncy beds and sofa
   if(player.grounded && onTramp && p.y <= .51){ player.vy = 15; player.grounded = false; SFX.boing(); TRAMP.mat.position.y = .3; burst(park, V(p.x,.6,p.z), 14, {size:.12, speed:4}); }
   if(player.grounded){ if(groundY < p.y - .05){ player.grounded = false; player.vy = 0; } else p.y = groundY; }
   if(frozen){
@@ -6079,6 +6396,8 @@ function updatePark(dt){
   // doors into and out of the special places
   if(!player.ride){
     if(player.zone === 'home' && p.x > ZONES.home.door.x - 1 && Math.abs(p.z - ZONES.home.door.z) < 1.1){ const o = HOUSE_DOOR_OUT; goZone(null, o.p, o.ang); showHint('Снова на улице ☀️'); }
+    if(!player.zone && Math.abs(p.x - CASTLE.x) < CASTLE.gate - .2 && p.z > CASTLE.z - CASTLE.hd - .4 && p.z < CASTLE.z - CASTLE.hd + 1.5 && p.y < 2){ const Z = ZONES.flat; goZone('flat', V(Z.door[0], 0, Z.door[1] + 3), 0); showHint('Квартира Лизы 🏠'); }
+    if(player.zone === 'flat' && p.z < ZONES.flat.door[1] + .4 && Math.abs(p.x - ZONES.flat.door[0]) < 2.2){ goZone(null, V(CASTLE.x, 0, CASTLE.z - CASTLE.hd - 6), 0); showHint('Снова в парке ☀️'); } // the camera looks from the park side, the castle behind you
   }
   // treasure chests at the finish
   for(const ch of CHESTS) if(!ch.open && Math.abs(p.y) < 1.2 && Math.hypot(p.x - ch.x, p.z - ch.z) < 1.9){
@@ -6194,7 +6513,7 @@ function animateDino(d, dt, moveMag, air){
 /* ============ together: room ============ */
 let room = null, me = {e:'👧', n:'Лиза'}, wave = 0, lastSend = 0, lastMag = 0, myTag = null;
 const SID = Math.random().toString(36).slice(2, 10);
-const VERSION = 201; let toldUpdate = false;
+const VERSION = 220; let toldUpdate = false;
 const remotes = new Map();
 // keep the message in the top bar, centred in the free space between the left button and the star counter
 function placeHint(){ const h = $('hint'); if(!h) return; const lb = $('backDress'), ct = document.querySelector('.counter');
@@ -6224,7 +6543,7 @@ function hearts(d){ burst(park, d.root.position.clone().add(V(0, d.size.h+.3, 0)
 function sendPresence(){
   if(!room || !cur) return;
   const p = {sid:SID, v:VERSION, ts:Date.now(), m:mode, d:cur.def.id, o:compactOutfit(cur.def.id), wv:wave, e:me.e, n:me.n,
-    br:DOORS.map((d, i) => d.broken && d.mine ? [i, d.at] : null).filter(Boolean), em:myEmo, cs:[COURSE.seed, COURSE.at], eat:myEat, fw:FW.mine, sc:SAND.mine, bk:SAND.breaks, pb:SAND.best, mz:[MZ.seed, MZ.at], fb:[+FB.x.toFixed(2), +FB.z.toFixed(2), +FB.vx.toFixed(2), +FB.vz.toFixed(2), FB.kick], fg:[FB.goals.W, FB.goals.E, FB.gAt], fx:[FX.big > 0 ? FXN.big : 0, FX.trail > 0 ? FXN.trail : 0], ride:player.ride ? [player.ride.ride.id, +player.ride.t0.toFixed(2), player.ride.slot, player.ride.seat] : null, pc:player.chute ? 1 : 0};
+    br:DOORS.map((d, i) => d.broken && d.mine ? [i, d.at] : null).filter(Boolean), em:myEmo, cs:[COURSE.seed, COURSE.at], eat:myEat, fw:FW.mine, sc:SAND.mine, bk:SAND.breaks, pb:SAND.best, mz:[MZ.seed, MZ.at], fb:[+FB.x.toFixed(2), +FB.z.toFixed(2), +FB.vx.toFixed(2), +FB.vz.toFixed(2), FB.kick], fg:[FB.goals.W, FB.goals.E, FB.gAt], fx:[FX.big > 0 ? FXN.big : 0, FX.trail > 0 ? FXN.trail : 0], dg:DRAGON.hits, ride:player.ride ? [player.ride.ride.id, +player.ride.t0.toFixed(2), player.ride.slot, player.ride.seat] : null, pc:player.chute ? 1 : 0};
   if(mode === 'park'){ const q = cur.root.position; Object.assign(p, {x:+q.x.toFixed(2), y:+q.y.toFixed(2), z:+q.z.toFixed(2), a:+player.ang.toFixed(2), mf:MOON.on ? [+MOON.f.x.toFixed(2), +MOON.f.y.toFixed(2), +MOON.f.z.toFixed(2)] : undefined, mv:+lastMag.toFixed(2), g:player.grounded ? 1 : 0}); }
   room.presence(p).catch(()=>{});
 }
@@ -6284,6 +6603,7 @@ function syncPeers(peers){
     if(Array.isArray(s.fb) && Number(s.fb[4]) > FB.kick){ const lag = Math.max(0, Math.min(1, (Date.now() - Number(s.fb[4]))/1000))*0; FB.x = num(s.fb[0], 200); FB.z = num(s.fb[1], 200); FB.vx = num(s.fb[2], 40); FB.vz = num(s.fb[3], 40); FB.kick = Number(s.fb[4]); FB.mine = 0; }
     if(Array.isArray(s.fg) && Number(s.fg[2]) > FB.gAt){ FB.gAt = Number(s.fg[2]); const w = Math.max(0, s.fg[0] | 0), e = Math.max(0, s.fg[1] | 0); if(w !== FB.goals.W || e !== FB.goals.E){ const k = w > FB.goals.W ? 'W' : 'E'; FB.goals.W = w; FB.goals.E = e; FB.goals[k]--; goalScored(k, false); } }
     r.pb = Array.isArray(s.pb) ? [Math.max(0, Math.min(30, s.pb[0] | 0)), Number(s.pb[1]) || 0] : null;
+    { const h = Number.isFinite(s.dg) ? s.dg : null; if(h !== null){ if(r.dgK === undefined || h < r.dgK) r.dgK = h; else if(h > r.dgK){ DRAGON.friendHit(h - r.dgK, r.pos); r.dgK = h; } } } // the friend hit the dragon
     { const f2 = Number.isFinite(s.fw) ? s.fw : null; if(r.fwK === undefined) r.fwK = f2; else if(f2 !== r.fwK){ r.fwK = f2; if(f2) launchFireworks(mode !== 'park'); } }
     { const k2 = Array.isArray(s.eat) && TREATS[s.eat[0]] ? s.eat.join(',') : '';
       if(r.eatK === undefined) r.eatK = k2; else if(k2 !== r.eatK){ r.eatK = k2; if(k2) eat(r.d, s.eat[0], Math.hypot(cur.root.position.x - r.pos.x, cur.root.position.z - r.pos.z) > 30); } }
@@ -6425,7 +6745,7 @@ async function initSupabaseRoom(){
 /* ============ loop ============ */
 /* ambient occlusion: soft contact shadows in corners and under things (computers only — too heavy for phones) */
 let ssao = null;
-if(BIG_SHADOWS && T.SSAOPass && T.FullScreenQuad){
+if(T.SSAOPass && T.FullScreenQuad){ /* phones too: tap the FPS counter to turn it off */
   try{ ssao = new T.SSAOPass(park, camera, 2, 2);
     ssao.aoMix = new T.ShaderMaterial({uniforms:{tDiffuse:{value:null}, strength:{value:.85}},
       vertexShader:'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }',
@@ -6438,13 +6758,14 @@ function renderWithAO(){
   const mirs = park.userData.mirrors || []; mirs.forEach(m => m.visible = false);
   // emotion bubbles, sparkles and other see-through bits must not leave grey AO halos
   const hid = []; for(const o of park.children){ const m = o.material; if(o.visible && (o.isSprite || o.isPoints || (m && m.transparent))){ o.visible = false; hid.push(o); } }
-  ssao.overrideVisibility(); ssao.renderOverride(renderer, ssao.normalMaterial, ssao.normalRenderTarget, 0x7777ff, 1.0); ssao.restoreVisibility();
+  camera.layers.set(0); ssao.overrideVisibility(); ssao.renderOverride(renderer, ssao.normalMaterial, ssao.normalRenderTarget, 0x7777ff, 1.0); ssao.restoreVisibility();
   mirs.forEach(m => m.visible = true); hid.forEach(o => o.visible = true);
   const u = ssao.ssaoMaterial.uniforms; u.kernelRadius.value = ssao.kernelRadius; u.minDistance.value = ssao.minDistance; u.maxDistance.value = ssao.maxDistance;
   ssao.renderPass(renderer, ssao.ssaoMaterial, ssao.ssaoRenderTarget);
   ssao.renderPass(renderer, ssao.blurMaterial, ssao.blurRenderTarget);
   ssao.aoMix.uniforms.tDiffuse.value = ssao.blurRenderTarget.texture;
   ssao.renderPass(renderer, ssao.aoMix, null); // gently darkens the picture where things touch or tuck in
+  { const ac = renderer.autoClear, su = renderer.shadowMap.autoUpdate; renderer.autoClear = false; renderer.shadowMap.autoUpdate = false; const bg = park.background; park.background = null; camera.layers.set(2); renderer.render(park, camera); camera.layers.set(0); park.background = bg; renderer.autoClear = ac; renderer.shadowMap.autoUpdate = su; } // trees without the shading
 }
 function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); if(ssao){ const pr = Math.min(1, renderer.getPixelRatio()); camera.aspect = w/h; camera.updateProjectionMatrix(); ssao.setSize(Math.round(w*pr), Math.round(h*pr)); /* full size: crisp contact shading, not smudges */ } camera.aspect = w/h; camera.updateProjectionMatrix(); if(cur && mode !== 'park') fitCamera(false); }
 addEventListener('resize', resize);
@@ -6462,7 +6783,7 @@ function qualityTick(fps){ if(mode !== 'park') return;
   if(FPS.el) FPS.el.dataset.q = ['эконом', 'средне', ''][QUAL.level]; }
 let BOOTED = 0;
 function loop(now){
-  if(BOOTED < 3 && ++BOOTED === 3){ const b = document.getElementById('boot'); if(b){ b.style.opacity = 0; setTimeout(() => b.remove(), 450); } }
+  if(BOOTED < 3 && ++BOOTED === 3){ const b = document.getElementById('boot'); try{ localStorage.setItem('dinoBootMs', Math.round(performance.now())); }catch(e){} if(b){ const bb = document.getElementById('bootBar'), pc = document.getElementById('bootPct'); if(bb){ bb.style.animation = 'none'; bb.style.transition = 'transform .25s'; bb.style.transform = 'scaleX(1)'; } if(pc) pc.textContent = '100%'; setTimeout(() => { b.style.opacity = 0; setTimeout(() => b.remove(), 450); }, 250); } }
   const __w0 = performance.now();
   FPS.n++; if(now - FPS.t > 500){ const f = FPS.n*1000/(now - FPS.t), mx = FPS.wn ? 1000/(FPS.w/FPS.wn) : 0; FPS.n = 0; FPS.t = now; FPS.w = 0; FPS.wn = 0; qualityTick(f); if(FPS.on){ FPS.el.textContent = Math.round(Math.min(999, Math.max(f, mx))) + ' fps'; FPS.el.style.color = f >= 50 ? '#9dff9d' : f >= 30 ? '#ffe27a' : '#ff8a8a'; } }
   const dt = Math.min(.05, (now-last)/1000); last = now;
@@ -6482,6 +6803,9 @@ function loop(now){
     // inside the room: a camera up in the corner by the door, looking over the whole room at the dino
     if(!player.ride){ camPosGoal.set(Z.x + (pp.x - Z.x)*.3, 6.1, Z.z - Z.hz + .25); camTgtGoal.set(Z.x + (pp.x - Z.x)*.5, .6, Z.z + 1.8); }
     camPosGoal.x = Math.max(Z.x - Z.hx + .3, Math.min(Z.x + Z.hx - .3, camPosGoal.x)); camPosGoal.z = Math.max(Z.z - Z.hz + .3, Math.min(Z.z + Z.hz - .3, camPosGoal.z)); camPosGoal.y = Math.min(6.1, camPosGoal.y); }
+  if(mode === 'park' && VIEW_ON && !player.ride){ const v = VIEW_ON, a = v.dir + Math.sin((VIEW_TT - VIEW_T0)*.25)*.5; camPosGoal.set(v.tgt.x + Math.sin(a)*v.dist, v.h, v.tgt.z + Math.cos(a)*v.dist); camTgtGoal.copy(v.tgt); } // a viewpoint: the camera flies back and sweeps slowly
+  if(mode === 'park' && !DRAGON.fight && DRAGON.watch > performance.now() && !player.ride){ const pp = cur.root.position; camPosGoal.set(pp.x + 12, pp.y + 9, pp.z + 4); camTgtGoal.set(DRAGON.x, 2, DRAGON.z); } // watch the beaten dragon swim away
+  if(mode === 'park' && DRAGON.fight && !player.ride){ const pp = cur.root.position; camPosGoal.set(pp.x + 17, pp.y + 10, pp.z*.75 + DRAGON.z*.25); camTgtGoal.set(pp.x*.62 + DRAGON.x*.38, 1.2, pp.z*.6 + DRAGON.z*.4); } // the dragon fight camera: you and the dragon
   // (the maze uses the ordinary follow camera)
   { const rk = player.ride && (player.ride.ride === ROCKET || (player.ride.ride === MOONBACK && WT() - player.ride.t0 < 25));
     const want = mode === 'park' ? ((player.zone === 'moon' && !player.ride) || (player.ride && player.ride.ride === MOONBACK && WT() - player.ride.t0 < 25) ? 1 : rk ? Math.max(0, Math.min(1, (camera.position.y - 40)/60)) : Math.max(0, Math.min(1, (camera.position.y - 70)/120))) : 0;
